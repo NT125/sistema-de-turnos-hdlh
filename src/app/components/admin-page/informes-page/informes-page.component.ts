@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 export class InformesPageComponent implements OnInit {
   estadisticas: any = null;
   medicamentosMasSolicitados: any[] = [];
+  prestacionesMasSolicitadas: any[] = [];
   fechaInicio: string = '';
   fechaFin: string = '';
 
@@ -24,6 +25,14 @@ export class InformesPageComponent implements OnInit {
 
   get totalRecaudadoMedicamentos(): number {
     return this.medicamentosMasSolicitados.reduce((acc, m) => acc + (Number(m.totalRecaudado) || 0), 0);
+  }
+
+  get totalUnidadesPrestaciones(): number {
+    return this.prestacionesMasSolicitadas.reduce((acc, p) => acc + (Number(p.totalCantidad) || 0), 0);
+  }
+
+  get totalRecaudadoPrestaciones(): number {
+    return this.prestacionesMasSolicitadas.reduce((acc, p) => acc + (Number(p.totalRecaudado) || 0), 0);
   }
 
   constructor(private http: HttpClient) {}
@@ -55,6 +64,16 @@ export class InformesPageComponent implements OnInit {
       error: (err) => {
         console.error('Error fetching medicamentos más solicitados', err);
         this.medicamentosMasSolicitados = [];
+      }
+    });
+
+    this.http.get<any[]>(`${baseUrl}/api/arancelamiento/informes/mas-solicitadas`, { headers, params }).subscribe({
+      next: (data) => {
+        this.prestacionesMasSolicitadas = data || [];
+      },
+      error: (err) => {
+        console.error('Error fetching prácticas más solicitadas', err);
+        this.prestacionesMasSolicitadas = [];
       }
     });
   }

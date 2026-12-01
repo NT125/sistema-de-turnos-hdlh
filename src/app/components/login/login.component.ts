@@ -95,6 +95,10 @@ export class LoginComponent implements OnInit, AfterViewInit{
             
             this.router.navigateByUrl('/recetario');
           }
+          if(data.rol=="arancelamiento"){
+            
+            this.router.navigateByUrl('/arancelamiento');
+          }
           
         }
         else{

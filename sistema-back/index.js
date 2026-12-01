@@ -88,6 +88,7 @@ app.use("/api/turno", checkToken, require("./routes/turno"));
 app.use("/api/obra", checkToken, require("./routes/obrasocial"));
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/recetario", require("./routes/recetario"));
+app.use("/api/arancelamiento", require("./routes/arancelamiento"));
 //Inicio
 // Iniciar servidor
 const PORT = process.env.PORT || 4000;

@@ -46,6 +46,16 @@ export const loginGuardRecetario=()=>{
         return false;
     }
 }
+export const loginGuardArancelamiento=()=>{
+    const router = inject(Router);
+    if(sessionStorage.getItem('token') && (sessionStorage.getItem('rol')=='arancelamiento'|| sessionStorage.getItem('rol')=='admin')){
+        return true;
+    }
+    else{
+        router.navigate(['/']);
+        return false;
+    }
+}
 export const loginGuardPaciente=()=>{
     const router = inject(Router);
     if(sessionStorage.getItem('token')){

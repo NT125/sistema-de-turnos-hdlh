@@ -63,7 +63,7 @@ export class UsuarioFormComponent implements OnInit {
 
   isRolEspecial(): boolean {
     const rol = this.usuarioForm.get('rol')?.value;
-    return rol === 'admin' || rol === 'secretaria' || rol === 'recetario' || rol === 'terminal';
+    return rol === 'admin' || rol === 'secretaria' || rol === 'recetario' || rol === 'terminal' || rol === 'arancelamiento';
   }
 
   toggleMostrarPass(): void {

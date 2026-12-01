@@ -51,7 +51,8 @@ exports.obtenerUsuarios = async(req,res) => {
             $or: [
                 { rol: 'admin' },
                 { rol: 'secretaria' },
-                { rol: 'recetario' }
+                { rol: 'recetario' },
+                { rol: 'arancelamiento' }
             ]}
         );
         res.send(usuarios);
@@ -529,9 +530,9 @@ exports.cambiarPasswordAdmin = async (req, res) => {
         }
 
         // Verificar que el usuario tenga un rol especial
-        const rolesEspeciales = ['admin', 'secretaria', 'recetario', 'terminal'];
+        const rolesEspeciales = ['admin', 'secretaria', 'recetario', 'terminal', 'arancelamiento'];
         if (!rolesEspeciales.includes(paciente.rol)) {
-            return res.status(400).json({ status: '0', msg: 'Solo se puede editar la contraseña de usuarios con roles especiales (admin, secretaria, recetario, terminal)' });
+            return res.status(400).json({ status: '0', msg: 'Solo se puede editar la contraseña de usuarios con roles especiales (admin, secretaria, recetario, terminal, arancelamiento)' });
         }
 
         paciente.passw = await bcrypt.hash(newPassword.toString().trim(), 12);

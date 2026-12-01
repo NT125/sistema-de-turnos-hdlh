@@ -26,6 +26,7 @@ export class NavComponent {
     if (rol === 'admin') return '/admin';
     if (rol === 'secretaria') return '/secretaria';
     if (rol === 'recetario') return '/recetario';
+    if (rol === 'arancelamiento') return '/arancelamiento';
     if (rol === 'terminal') return '/terminal';
     return '/';
   }

@@ -88,6 +88,21 @@
         </div>
 
         <div class="menu-box">
+            <h2 class="menu-title">Arancelamiento / Facturador</h2>
+            <div class="buttons-container flex-column">
+                <button class="option-pill" routerLink="/arancelamiento" [queryParams]="{ vista: 'facturador' }">
+                    <span><b>Facturador / Presupuestos</b></span>
+                </button>
+                <button class="option-pill" routerLink="/arancelamiento" [queryParams]="{ vista: 'nomenclador' }">
+                    <span><b>Gestión de Nomenclador / Precios</b></span>
+                </button>
+                <button class="option-pill" routerLink="/admin/informes">
+                    <span><b>Informe: Prácticas Más Solicitadas</b></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="menu-box">
             <h2 class="menu-title">Modo Paciente</h2>
             <div class="buttons-container flex-column">
                 <button class="option-pill" routerLink="/especialidades">
