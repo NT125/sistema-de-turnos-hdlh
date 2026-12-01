@@ -54,6 +54,18 @@ const ComprobanteArancelamientoSchema = new mongoose.Schema({
         default: ''
     },
     items: [ItemArancelamientoSchema],
+    totalHonorarios: {
+        type: Number,
+        default: 0
+    },
+    totalGastos: {
+        type: Number,
+        default: 0
+    },
+    totalMedicacion: {
+        type: Number,
+        default: 0
+    },
     subtotalGeneral: {
         type: Number,
         required: true

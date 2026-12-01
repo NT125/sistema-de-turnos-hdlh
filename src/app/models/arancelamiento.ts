@@ -64,6 +64,9 @@ export interface ComprobanteArancelamiento {
   porcentajeRecargo: number;
   observaciones?: string;
   items: ItemCobroArancelamiento[];
+  totalHonorarios?: number;
+  totalGastos?: number;
+  totalMedicacion?: number;
   subtotalGeneral: number;
   totalRecargo: number;
   totalACobrar: number;

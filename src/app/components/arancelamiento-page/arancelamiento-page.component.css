@@ -690,6 +690,14 @@
   font-weight: 700;
 }
 
+.recargo-nota {
+  font-size: 0.76rem;
+  color: #b45309;
+  font-weight: 600;
+  padding: 0.25rem 0 0.15rem;
+  text-align: right;
+}
+
 .grand-total-row {
   border-top: 2px solid var(--azul);
   margin-top: 0.5rem;

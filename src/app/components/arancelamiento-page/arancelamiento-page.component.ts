@@ -254,8 +254,22 @@ export class ArancelamientoPageComponent implements OnInit {
   }
 
   onPrecioUnitarioChange(index: number): void {
-    if (this.items[index].precioUnitario < 0 || this.items[index].precioUnitario === null || this.items[index].precioUnitario === undefined) {
-      this.items[index].precioUnitario = 0;
+    const fila = this.items[index];
+    if (fila.precioUnitario < 0 || fila.precioUnitario === null || fila.precioUnitario === undefined) {
+      fila.precioUnitario = 0;
+    }
+    const sumaBase = Number((Number(fila.honorarios || 0) + Number(fila.gastos || 0) + Number(fila.medicacion || 0)).toFixed(2));
+    const nuevoPrecio = Number(fila.precioUnitario || 0);
+    if (sumaBase > 0) {
+      const ratio = nuevoPrecio / sumaBase;
+      fila.honorarios = Number((Number(fila.honorarios || 0) * ratio).toFixed(2));
+      fila.gastos = Number((Number(fila.gastos || 0) * ratio).toFixed(2));
+      fila.medicacion = Number((nuevoPrecio - fila.honorarios - fila.gastos).toFixed(2));
+      if (fila.medicacion < 0) fila.medicacion = 0;
+    } else {
+      fila.honorarios = nuevoPrecio;
+      fila.gastos = 0;
+      fila.medicacion = 0;
     }
     this.recalcularFila(index);
   }
@@ -304,6 +318,33 @@ export class ArancelamientoPageComponent implements OnInit {
   // Totales
   get totalCantidadPracticas(): number {
     return this.items.reduce((acc, it) => acc + (it.descripcion ? Number(it.cantidad || 0) : 0), 0);
+  }
+
+  get totalHonorarios(): number {
+    const total = this.items.reduce((acc, it) => {
+      if (!it.descripcion) return acc;
+      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
+      return acc + Number(it.honorarios || 0) * Number(it.cantidad || 1) * factor;
+    }, 0);
+    return Number(total.toFixed(2));
+  }
+
+  get totalGastos(): number {
+    const total = this.items.reduce((acc, it) => {
+      if (!it.descripcion) return acc;
+      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
+      return acc + Number(it.gastos || 0) * Number(it.cantidad || 1) * factor;
+    }, 0);
+    return Number(total.toFixed(2));
+  }
+
+  get totalMedicacion(): number {
+    const total = this.items.reduce((acc, it) => {
+      if (!it.descripcion) return acc;
+      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
+      return acc + Number(it.medicacion || 0) * Number(it.cantidad || 1) * factor;
+    }, 0);
+    return Number(total.toFixed(2));
   }
 
   get subtotalGeneral(): number {
@@ -388,6 +429,9 @@ export class ArancelamientoPageComponent implements OnInit {
       porcentajeRecargo: this.porcentajeRecargo,
       observaciones: this.observaciones ? this.observaciones.trim() : '',
       items: itemsValidos,
+      totalHonorarios: this.totalHonorarios,
+      totalGastos: this.totalGastos,
+      totalMedicacion: this.totalMedicacion,
       subtotalGeneral: this.subtotalGeneral,
       totalRecargo: this.totalRecargo,
       totalACobrar: this.totalACobrar,

@@ -484,17 +484,26 @@
 
         <div class="totales-card">
           <div class="total-row">
-            <span class="total-label">Subtotal Base Nomenclador:</span>
-            <span class="total-amount">${{ subtotalGeneral | number:'1.2-2' }}</span>
+            <span class="total-label">Total Honorarios:</span>
+            <span class="total-amount">${{ totalHonorarios | number:'1.2-2' }}</span>
           </div>
 
-          <div class="total-row recargo-row" *ngIf="porcentajeRecargo > 0">
-            <span class="total-label">Recargo {{ tipoPaciente }} (+{{ porcentajeRecargo }}%):</span>
-            <span class="total-amount">+ ${{ totalRecargo | number:'1.2-2' }}</span>
+          <div class="total-row">
+            <span class="total-label">Total Gastos:</span>
+            <span class="total-amount">${{ totalGastos | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="total-row" *ngIf="totalMedicacion > 0">
+            <span class="total-label">Total Medicación:</span>
+            <span class="total-amount">${{ totalMedicacion | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="recargo-nota" *ngIf="porcentajeRecargo > 0">
+            Incluye recargo {{ tipoPaciente }} (+{{ porcentajeRecargo }}%) · Base: ${{ subtotalGeneral | number:'1.2-2' }} · Recargo: +${{ totalRecargo | number:'1.2-2' }}
           </div>
 
           <div class="total-row grand-total-row">
-            <span class="grand-total-label">TOTAL {{ tipoDocumento === 'Presupuesto' ? 'PRESUPUESTO' : 'A COBRAR' }}:</span>
+            <span class="grand-total-label">TOTAL GENERAL:</span>
             <span class="grand-total-amount">${{ totalACobrar | number:'1.2-2' }}</span>
           </div>
         </div>
