@@ -31,20 +31,80 @@ exports.obtenerMedicamentos = async (req, res) => {
     }
 };
 
+// Función auxiliar para obtener el próximo número correlativo único de comprobante
+const generarSiguienteNumeroComprobante = async () => {
+    try {
+        const comprobantes = await ComprobanteFarmacia.find({}, { numeroComprobante: 1 }).lean();
+        let maxNum = 0;
+        for (const comp of comprobantes) {
+            if (comp.numeroComprobante) {
+                const match = comp.numeroComprobante.match(/\d+/);
+                if (match) {
+                    const num = parseInt(match[0], 10);
+                    if (!isNaN(num) && num > maxNum) {
+                        maxNum = num;
+                    }
+                }
+            }
+        }
+
+        let nextNum = maxNum + 1;
+        let candidato = `REC-${nextNum.toString().padStart(6, '0')}`;
+        while (await ComprobanteFarmacia.exists({ numeroComprobante: candidato })) {
+            nextNum++;
+            candidato = `REC-${nextNum.toString().padStart(6, '0')}`;
+        }
+        return candidato;
+    } catch (err) {
+        console.error('Error al generar correlativo de comprobante:', err);
+        return `REC-${Date.now().toString().slice(-6)}`;
+    }
+};
+
 // Crear nuevo comprobante de cobro de medicación
 exports.crearComprobante = async (req, res) => {
     try {
-        const count = await ComprobanteFarmacia.countDocuments();
-        const nextNum = (count + 1).toString().padStart(6, '0');
-        const numeroComprobante = `REC-${nextNum}`;
+        const datosComprobante = { ...req.body };
+        delete datosComprobante._id;
+        if (!datosComprobante.fecha) {
+            delete datosComprobante.fecha;
+        }
 
-        const nuevoComprobante = new ComprobanteFarmacia({
-            ...req.body,
-            numeroComprobante: req.body.numeroComprobante || numeroComprobante,
-            usuarioEmisor: req.body.usuarioEmisor || (req.userRol ? `${req.userRol}` : 'Recetario')
-        });
+        let numeroComprobante = req.body.numeroComprobante && req.body.numeroComprobante.trim() !== ''
+            ? req.body.numeroComprobante.trim()
+            : null;
 
-        await nuevoComprobante.save();
+        // Si no se proporcionó o si ya existe en la BD, generamos el correlativo seguro
+        if (!numeroComprobante || await ComprobanteFarmacia.exists({ numeroComprobante })) {
+            numeroComprobante = await generarSiguienteNumeroComprobante();
+        }
+
+        const maxIntentos = 5;
+        let nuevoComprobante = null;
+
+        for (let intento = 0; intento < maxIntentos; intento++) {
+            try {
+                nuevoComprobante = new ComprobanteFarmacia({
+                    ...datosComprobante,
+                    numeroComprobante,
+                    usuarioEmisor: req.body.usuarioEmisor || (req.userRol ? `${req.userRol}` : 'Recetario')
+                });
+
+                await nuevoComprobante.save();
+                break;
+            } catch (saveErr) {
+                const esDuplicadoNumero = saveErr && saveErr.code === 11000 &&
+                    ((saveErr.keyPattern && saveErr.keyPattern.numeroComprobante) ||
+                    (saveErr.message && saveErr.message.includes('numeroComprobante')));
+
+                if (esDuplicadoNumero && intento < maxIntentos - 1) {
+                    numeroComprobante = await generarSiguienteNumeroComprobante();
+                    continue;
+                }
+                throw saveErr;
+            }
+        }
+
         res.status(201).json({
             status: '1',
             msg: 'Comprobante guardado exitosamente',
