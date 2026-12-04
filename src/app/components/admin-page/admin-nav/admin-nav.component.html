@@ -5,15 +5,23 @@
         </div>
         <div class="nav-items-list flex-row">
             <div class="logged-user-info nav-item">
-                <span style="margin-right: 1rem;">Sesión iniciada como: </span>
-                <span class="usertype">{{_loginService.rolLogged()}} </span>
-                <span class="username">{{_loginService.userLogged()}}</span>
+                <span style="margin-right: 0.4rem;">Sesión iniciada como: </span>
+                <span class="usertype">{{ _loginService.rolesLogged().join(' · ') }}</span>
+                <span class="username">{{ _loginService.userLogged() }}</span>
             </div>
+            <ng-container *ngIf="getPanels().length > 1">
+                <button *ngFor="let panel of getPanels()"
+                        class="nav-item switch-modulo-button"
+                        [routerLink]="panel.route"
+                        routerLinkActive="modulo-activo"
+                        [title]="'Ir a ' + panel.label">
+                    {{ panel.label }}
+                </button>
+            </ng-container>
             <button class="nav-item modo-paciente-button" routerLink="/" title="Acceder al sistema como paciente para sacar turnos o ver mis turnos">
                 👤 Modo Paciente
             </button>
             <button class="nav-item logout-button" routerLink="/login" (click)="logout()">Cerrar Sesión</button>
-                
         </div>
     </div>
 </nav>

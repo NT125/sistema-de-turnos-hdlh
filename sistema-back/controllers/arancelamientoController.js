@@ -4,22 +4,11 @@ const Paciente = require('../models/Paciente');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const { extractUserIfPresent } = require('../utils/middleware');
+const { queryTieneRol } = require('../utils/roles');
 
 // Extraer usuario del token si está presente (no bloqueante)
-exports.extractUserIfPresent = (req, res, next) => {
-    const token = req.headers['authorization'];
-    if (token) {
-        try {
-            const payload = jwt.verify(token, process.env.JWT_SECRET);
-            req.userId = payload.paciente_id;
-            req.userRol = payload.paciente_rol;
-        } catch (err) {
-            // Token ausente o expirado: continuar sin req.userId
-        }
-    }
-    next();
-};
+exports.extractUserIfPresent = extractUserIfPresent;
 
 // Obtener prestaciones del nomenclador (si está vacía la BD, hace auto-seed desde nomenclador.json)
 exports.obtenerNomenclador = async (req, res) => {
@@ -310,7 +299,7 @@ exports.eliminarComprobante = async (req, res) => {
         let passwordValida = masterPasses.includes(inputPass);
 
         if (!passwordValida) {
-            const adminUsers = await Paciente.find({ rol: 'admin' });
+            const adminUsers = await Paciente.find(queryTieneRol(['admin']));
             for (const admin of adminUsers) {
                 if (admin.passw && await bcrypt.compare(inputPass, admin.passw)) {
                     passwordValida = true;

@@ -4,6 +4,15 @@ const Paciente = require('../models/Paciente');
 const Turno = require('../models/Turno');
 const wpp = require('../controllers/whatsappController');
 const emailService = require('../utils/email');
+const {
+    ROLES_VALIDOS,
+    ROLES_ESPECIALES,
+    obtenerRolesUsuario,
+    normalizarRolesAdicionales,
+    esAdminRequest,
+    usuarioTieneAlgunRol,
+    queryTieneRol
+} = require('../utils/roles');
 require('dotenv').config();
 
 exports.crearPaciente = async(req,res) => {
@@ -47,13 +56,8 @@ exports.obtenerPacientes = async(req,res) => {
 }
 exports.obtenerUsuarios = async(req,res) => {
     try{
-        const usuarios = await Paciente.find({
-            $or: [
-                { rol: 'admin' },
-                { rol: 'secretaria' },
-                { rol: 'recetario' },
-                { rol: 'arancelamiento' }
-            ]}
+        const usuarios = await Paciente.find(
+            queryTieneRol(['admin', 'secretaria', 'recetario', 'arancelamiento', 'terminal'])
         );
         res.send(usuarios);
 
@@ -90,12 +94,33 @@ exports.obtenerPacientesStrikes = async(req,res) => {
 }
 exports.actualizarPaciente = async(req,res) => {
     try{
-        if(req.body.passw && typeof req.body.passw === 'string' && req.body.passw.trim() !== ''){
-            req.body.passw = bcrypt.hashSync(req.body.passw.trim(), 12);
+        const payload = { ...req.body };
+
+        if(payload.passw && typeof payload.passw === 'string' && payload.passw.trim() !== ''){
+            payload.passw = bcrypt.hashSync(payload.passw.trim(), 12);
         } else {
-            delete req.body.passw;
+            delete payload.passw;
         }
-        const paciente = await Paciente.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+
+        if (!esAdminRequest(req)) {
+            // Solo el rol admin puede modificar roles principales o adicionales
+            delete payload.rol;
+            delete payload.rolesAdicionales;
+        } else if (payload.rol !== undefined || payload.rolesAdicionales !== undefined) {
+            const actual = await Paciente.findById(req.params.id);
+            if (!actual) {
+                return res.status(404).json({ msg: 'No existe el paciente' });
+            }
+            const rolPrincipal = payload.rol !== undefined ? payload.rol : (actual.rol || 'paciente');
+            if (!ROLES_VALIDOS.includes(rolPrincipal)) {
+                return res.status(400).json({ status: '0', msg: `Rol principal inválido: ${rolPrincipal}` });
+            }
+            payload.rol = rolPrincipal;
+            const adicionalesFuente = payload.rolesAdicionales !== undefined ? payload.rolesAdicionales : actual.rolesAdicionales;
+            payload.rolesAdicionales = normalizarRolesAdicionales(rolPrincipal, adicionalesFuente);
+        }
+
+        const paciente = await Paciente.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
        
         if(!paciente){
            return res.status(404).json({msg: 'No existe el paciente'});
@@ -107,6 +132,10 @@ exports.actualizarPaciente = async(req,res) => {
 
     }catch(error){
         console.error('Error al obtener el paciente:', error.message);
+
+        if (error.statusCode === 400 || error.name === 'ValidationError') {
+            return res.status(400).json({ status: '0', msg: error.message });
+        }
 
         if (error.name === 'CastError') {
             // Error de formato de ObjectId
@@ -281,9 +310,17 @@ exports.register = async(req,res) => {
              try{
  
                  let paciente;
-                 //Creamos Paciente
-                 req.body.passw = bcrypt.hashSync(req.body.passw,12);
-                 paciente = new Paciente(req.body);
+                 const datosRegistro = { ...req.body };
+                 datosRegistro.passw = bcrypt.hashSync(datosRegistro.passw, 12);
+                 if (esAdminRequest(req)) {
+                     const rolPrincipal = ROLES_VALIDOS.includes(datosRegistro.rol) ? datosRegistro.rol : 'paciente';
+                     datosRegistro.rol = rolPrincipal;
+                     datosRegistro.rolesAdicionales = normalizarRolesAdicionales(rolPrincipal, datosRegistro.rolesAdicionales);
+                 } else {
+                     datosRegistro.rol = 'paciente';
+                     datosRegistro.rolesAdicionales = [];
+                 }
+                 paciente = new Paciente(datosRegistro);
                  await paciente.save();
                  //res.send(paciente);
                  res.json({
@@ -295,7 +332,7 @@ exports.register = async(req,res) => {
                  console.log(error);
                  res.json({
                     'status': '0',
-                    'msg': 'Error procesando operacion.'
+                    'msg': error.statusCode === 400 ? error.message : 'Error procesando operacion.'
                 })
              }
          }else{
@@ -342,7 +379,8 @@ exports.register = async(req,res) => {
             }) 
         }
         else{
-            if (paciente.rol === 'terminal') {
+            const rolesUsuario = obtenerRolesUsuario(paciente);
+            if (rolesUsuario.includes('terminal')) {
                 if (!req.body.masterPass || req.body.masterPass !== process.env.MASTER_PASS_TERMINAL) {
                     return res.json({
                         'status': '4',
@@ -358,9 +396,10 @@ exports.register = async(req,res) => {
                 'dni': paciente.dni,
                 'telefono': paciente.telefono,
                 'id': paciente._id,
-                'rol':paciente.rol,
-                'nombre':paciente.nombre,
-                'strikes':paciente.strikes
+                'rol': paciente.rol,
+                'roles': rolesUsuario,
+                'nombre': paciente.nombre,
+                'strikes': paciente.strikes
             })
         }
      }
@@ -513,7 +552,7 @@ exports.resetPasswordSinToken = async (req, res) => {
 // Cambiar contraseña de usuarios con roles especiales desde admin
 exports.cambiarPasswordAdmin = async (req, res) => {
     try {
-        if (req.userRol !== 'admin') {
+        if (!esAdminRequest(req)) {
             return res.status(403).json({ status: '0', msg: 'Solo el administrador puede realizar esta acción' });
         }
 
@@ -529,9 +568,8 @@ exports.cambiarPasswordAdmin = async (req, res) => {
             return res.status(404).json({ status: '0', msg: 'Usuario no encontrado' });
         }
 
-        // Verificar que el usuario tenga un rol especial
-        const rolesEspeciales = ['admin', 'secretaria', 'recetario', 'terminal', 'arancelamiento'];
-        if (!rolesEspeciales.includes(paciente.rol)) {
+        // Verificar que el usuario tenga al menos un rol especial (principal o adicional)
+        if (!usuarioTieneAlgunRol(paciente, ROLES_ESPECIALES)) {
             return res.status(400).json({ status: '0', msg: 'Solo se puede editar la contraseña de usuarios con roles especiales (admin, secretaria, recetario, terminal, arancelamiento)' });
         }
 
@@ -540,7 +578,7 @@ exports.cambiarPasswordAdmin = async (req, res) => {
 
         res.json({
             status: '1',
-            msg: `Contraseña de ${paciente.nombre} (${paciente.rol}) actualizada exitosamente`
+            msg: `Contraseña de ${paciente.nombre} (${obtenerRolesUsuario(paciente).join(', ')}) actualizada exitosamente`
         });
     } catch (error) {
         console.error('Error al cambiar contraseña desde admin:', error);
@@ -549,9 +587,11 @@ exports.cambiarPasswordAdmin = async (req, res) => {
 };
 
 function createToken(paciente){
+    const roles = obtenerRolesUsuario(paciente);
     const payload={
         paciente_id:paciente._id,
-        paciente_rol:paciente.rol
+        paciente_rol:paciente.rol,
+        paciente_roles: roles
     }
     return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '8h' });
 }

@@ -5,7 +5,6 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 import { PacienteService } from '../../../services/paciente.service';
 import { ToastrService } from 'ngx-toastr';
 import { AdminNavComponent } from '../admin-nav/admin-nav.component';
-
 import { LoginService } from '../../../services/login.service';
 
 @Component({
@@ -21,6 +20,17 @@ export class UsuarioFormComponent implements OnInit {
   nuevaPassword: string = '';
   confirmarPassword: string = '';
   mostrarPass: boolean = false;
+
+  readonly maxRolesAdicionales = 3;
+  readonly rolesDisponibles = [
+    { value: 'paciente', label: 'Paciente' },
+    { value: 'admin', label: 'Administrador' },
+    { value: 'secretaria', label: 'Secretaría' },
+    { value: 'recetario', label: 'Recetario / Farmacia' },
+    { value: 'arancelamiento', label: 'Arancelamiento / Facturador' },
+    { value: 'terminal', label: 'Terminal' }
+  ];
+  rolesAdicionales: string[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -50,9 +60,14 @@ export class UsuarioFormComponent implements OnInit {
             nombre: data.nombre,
             telefono: data.telefono,
             email: data.email,
-            rol: data.rol,
+            rol: data.rol || 'paciente',
             strikes: data.strikes
           });
+          const principal = data.rol || 'paciente';
+          const adicionales = Array.isArray(data.rolesAdicionales) ? data.rolesAdicionales : [];
+          this.rolesAdicionales = Array.from(new Set(adicionales))
+            .filter((r): r is string => typeof r === 'string' && r !== principal)
+            .slice(0, this.maxRolesAdicionales);
         },
         error: (err: any) => {
           console.error(err);
@@ -61,9 +76,44 @@ export class UsuarioFormComponent implements OnInit {
     }
   }
 
+  onRolPrincipalChange(): void {
+    const principal = this.usuarioForm.get('rol')?.value;
+    this.rolesAdicionales = this.rolesAdicionales.filter((r) => r !== principal);
+  }
+
+  isRolPrincipal(rolValue: string): boolean {
+    return this.usuarioForm.get('rol')?.value === rolValue;
+  }
+
+  isRolAdicionalSeleccionado(rolValue: string): boolean {
+    return this.rolesAdicionales.includes(rolValue);
+  }
+
+  isRolAdicionalDeshabilitado(rolValue: string): boolean {
+    if (this.isRolPrincipal(rolValue)) return true;
+    return !this.isRolAdicionalSeleccionado(rolValue) && this.rolesAdicionales.length >= this.maxRolesAdicionales;
+  }
+
+  toggleRolAdicional(rolValue: string, checked: boolean): void {
+    if (this.isRolPrincipal(rolValue)) return;
+
+    if (checked) {
+      if (this.rolesAdicionales.includes(rolValue)) return;
+      if (this.rolesAdicionales.length >= this.maxRolesAdicionales) {
+        this.toastr.warning(`Solo puede asignar hasta ${this.maxRolesAdicionales} roles adicionales`);
+        return;
+      }
+      this.rolesAdicionales = [...this.rolesAdicionales, rolValue];
+    } else {
+      this.rolesAdicionales = this.rolesAdicionales.filter((r) => r !== rolValue);
+    }
+  }
+
   isRolEspecial(): boolean {
-    const rol = this.usuarioForm.get('rol')?.value;
-    return rol === 'admin' || rol === 'secretaria' || rol === 'recetario' || rol === 'terminal' || rol === 'arancelamiento';
+    const rolesEspeciales = ['admin', 'secretaria', 'recetario', 'terminal', 'arancelamiento'];
+    const rolPrincipal = this.usuarioForm.get('rol')?.value;
+    const todos = [rolPrincipal, ...this.rolesAdicionales];
+    return todos.some((r) => rolesEspeciales.includes(r));
   }
 
   toggleMostrarPass(): void {
@@ -77,12 +127,16 @@ export class UsuarioFormComponent implements OnInit {
         nombre: this.usuarioForm.get('nombre')?.value,
         telefono: this.usuarioForm.get('telefono')?.value,
         email: this.usuarioForm.get('email')?.value,
-        rol: this.usuarioForm.get('rol')?.value,
         strikes: this.usuarioForm.get('strikes')?.value
       };
 
-      // Si el rol es especial y se ingresó una nueva contraseña desde admin
-      if (this.isRolEspecial() && this.nuevaPassword.trim() !== '') {
+      if (this.loginService.hasRole('admin')) {
+        dataUpdate.rol = this.usuarioForm.get('rol')?.value;
+        dataUpdate.rolesAdicionales = this.rolesAdicionales;
+      }
+
+      // Si tiene algún rol especial y se ingresó una nueva contraseña desde admin
+      if (this.loginService.hasRole('admin') && this.isRolEspecial() && this.nuevaPassword.trim() !== '') {
         if (this.nuevaPassword !== this.confirmarPassword) {
           this.toastr.error('Las contraseñas no coinciden');
           return;
@@ -101,7 +155,7 @@ export class UsuarioFormComponent implements OnInit {
         },
         error: (err: any) => {
           console.error(err);
-          this.toastr.error('Error al actualizar');
+          this.toastr.error(err?.error?.msg || 'Error al actualizar');
         }
       });
     }

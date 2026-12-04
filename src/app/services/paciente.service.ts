@@ -38,6 +38,10 @@ export class PacienteService {
     return this.http.get<Paciente[]>(`${this.url}/terminoSec/${termino}`,this.createHeader());
   }
   postPaciente(paciente: Paciente){
+    const token = sessionStorage.getItem("token");
+    if (token) {
+      return this.http.post<any>(this.url+'/register', paciente, this.createHeader());
+    }
     return this.http.post<any>(this.url+'/register', paciente);
   }
   loginUsuario(formulario: any){

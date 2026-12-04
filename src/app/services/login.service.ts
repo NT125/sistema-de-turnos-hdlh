@@ -1,7 +1,20 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
 import { baseUrl } from '../../environments/environment';
+
+export interface PanelModuloLink {
+  rol: string;
+  label: string;
+  route: string;
+}
+
+const PANEL_LINKS: PanelModuloLink[] = [
+  { rol: 'admin', label: 'Administración', route: '/admin' },
+  { rol: 'secretaria', label: 'Secretaría', route: '/secretaria' },
+  { rol: 'recetario', label: 'Recetario', route: '/recetario' },
+  { rol: 'arancelamiento', label: 'Arancelamiento', route: '/arancelamiento' },
+  { rol: 'terminal', label: 'Terminal', route: '/terminal' }
+];
 
 @Injectable({
   providedIn: 'root'
@@ -13,57 +26,73 @@ export class LoginService {
     this.url = `${baseUrl}/api/login`;
   }
 
-  loginUsuario(formulario: any){
-    
-    return this.http.post<any>(this.url+'/login', formulario);
+  loginUsuario(formulario: any) {
+    return this.http.post<any>(this.url + '/login', formulario);
   }
 
   public logout() {
-    //borro el vble almacenado mediante el storage
-    sessionStorage.removeItem("dni");
-    sessionStorage.removeItem("telefono");
-    sessionStorage.removeItem("id");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("rol");
-    sessionStorage.removeItem("nombre");
+    sessionStorage.removeItem('dni');
+    sessionStorage.removeItem('telefono');
+    sessionStorage.removeItem('id');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('rol');
+    sessionStorage.removeItem('roles');
+    sessionStorage.removeItem('nombre');
   }
 
   public userLoggedIn() {
-    var resultado = false;
-    var usuario = sessionStorage.getItem("nombre");
-    
-    if (usuario != null) {
-      resultado = true;
-    }
-    return resultado;
+    return sessionStorage.getItem('nombre') != null;
   }
-
 
   public userLogged() {
-    var usuario = sessionStorage.getItem("nombre");
-    return usuario;
+    return sessionStorage.getItem('nombre');
   }
+
   public rolLogged() {
-    var perfil = sessionStorage.getItem("rol");
-    return perfil;
+    return sessionStorage.getItem('rol');
   }
- 
+
+  public rolesLogged(): string[] {
+    const raw = sessionStorage.getItem('roles');
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch {
+        // Fallback a rol único si el JSON guardado es inválido
+      }
+    }
+    const rol = sessionStorage.getItem('rol');
+    return rol ? [rol] : [];
+  }
+
+  public hasRole(...rolesPermitidos: string[]): boolean {
+    const actuales = this.rolesLogged();
+    return rolesPermitidos.some((r) => actuales.includes(r));
+  }
+
+  public getAvailablePanels(): PanelModuloLink[] {
+    if (this.hasRole('admin')) {
+      return PANEL_LINKS.filter((p) => p.rol !== 'terminal' || this.hasRole('terminal'));
+    }
+    return PANEL_LINKS.filter((p) => this.hasRole(p.rol));
+  }
 
   public pacienteLogged() {
-    var alumnoid = sessionStorage.getItem("id");
-    return alumnoid;
+    return sessionStorage.getItem('id');
   }
 
   public idLogged() {
-    var id = sessionStorage.getItem("id");
-    return id;
+    return sessionStorage.getItem('id');
   }
 
   getToken(): any {
-    if (sessionStorage.getItem("token") != null) {
-      return sessionStorage.getItem("token");
+    if (sessionStorage.getItem('token') != null) {
+      return sessionStorage.getItem('token');
     } else {
-      return "";
+      return '';
     }
   }
 }

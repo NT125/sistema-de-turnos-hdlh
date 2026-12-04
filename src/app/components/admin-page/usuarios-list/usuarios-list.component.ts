@@ -28,7 +28,7 @@ export class UsuariosListComponent implements OnInit{
   guardandoPassAdmin: boolean = false;
 
   ngOnInit(): void {
-    if(sessionStorage.getItem("rol")=='admin'){
+    if(this._loginService.hasRole('admin')){
       this.getUsuarios();
     }
     else{
@@ -55,7 +55,7 @@ export class UsuariosListComponent implements OnInit{
   busqueda() {
     
     const busquedaValue = this.busquedaForm.get('busqueda')?.value;
-    if(sessionStorage.getItem("rol")=='admin'){
+    if(this._loginService.hasRole('admin')){
       if(busquedaValue==""){
         this.getUsuarios();
       }
@@ -195,6 +195,18 @@ export class UsuariosListComponent implements OnInit{
       },
       
     })
+  }
+
+  getRolesUsuario(usuario: any): string[] {
+    if (!usuario) return [];
+    const principal = usuario.rol || 'paciente';
+    const adicionales = Array.isArray(usuario.rolesAdicionales) ? usuario.rolesAdicionales : [];
+    return Array.from(new Set([principal, ...adicionales]));
+  }
+
+  tieneRolEspecial(usuario: any): boolean {
+    const rolesEspeciales = ['admin', 'secretaria', 'recetario', 'terminal', 'arancelamiento'];
+    return this.getRolesUsuario(usuario).some((r) => rolesEspeciales.includes(r));
   }
 
   abrirModalPassword(usuario: any): void {

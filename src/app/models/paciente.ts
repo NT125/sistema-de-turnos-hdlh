@@ -6,6 +6,8 @@ export class Paciente {
     passw?: String;
     strikes:number;
     rol?:String;
+    rolesAdicionales?: string[];
+    roles?: string[];
     email?:String;
     constructor(dni:number,telefono:String,nombre:String,strikes:number){
         this.dni=dni;

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LoginService } from '../../../services/login.service';
+import { LoginService, PanelModuloLink } from '../../../services/login.service';
 
 @Component({
   selector: 'app-nav',
@@ -29,5 +29,10 @@ export class NavComponent {
     if (rol === 'arancelamiento') return '/arancelamiento';
     if (rol === 'terminal') return '/terminal';
     return '/';
+  }
+  public getSecondaryPanels(): PanelModuloLink[] {
+    return this._loginService.getAvailablePanels().filter(
+      (p) => p.rol === 'admin' || p.rol === 'secretaria' || p.rol === 'terminal'
+    );
   }
 }

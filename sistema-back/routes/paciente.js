@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const pacienteController = require('../controllers/pacienteController');
-const { checkToken } = require('../utils/middleware');
+const { checkToken, extractUserIfPresent } = require('../utils/middleware');
 
 //api/paciente
 router.post('/', pacienteController.crearPaciente);
@@ -18,7 +18,7 @@ router.get('/termino/:termino', checkToken, pacienteController.obtenerPacienteTe
 router.get('/terminoSec/:termino', checkToken, pacienteController.obtenerPacienteTerminoSec);
 router.delete('/:id', checkToken, pacienteController.eliminarPaciente);
 router.get('/turnos/:pacienteId', checkToken, pacienteController.obtenerTurnosDelPaciente);
-router.post('/register',pacienteController.register);
+router.post('/register', extractUserIfPresent, pacienteController.register);
 router.post('/login',pacienteController.login);
 
 // Rutas para recuperación de contraseña

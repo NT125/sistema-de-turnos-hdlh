@@ -31,6 +31,17 @@ const PacienteSchema = mongoose.Schema({
         required:false,
         default: 'paciente'
     },
+    rolesAdicionales:{
+        type: [String],
+        required: false,
+        default: [],
+        validate: {
+            validator: function (arr) {
+                return Array.isArray(arr) && arr.length <= 3;
+            },
+            message: 'Un usuario puede tener como máximo 3 roles adicionales'
+        }
+    },
     resetPasswordToken:{
         type: String,
         required: false

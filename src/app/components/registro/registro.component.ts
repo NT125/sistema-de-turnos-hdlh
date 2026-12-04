@@ -21,6 +21,16 @@ export class RegistroComponent implements OnInit{
   passwd: boolean = false;
   accion:String= "";
   idUser:any;
+  readonly maxRolesAdicionales = 3;
+  readonly rolesDisponibles = [
+    { value: 'paciente', label: 'Paciente' },
+    { value: 'admin', label: 'Administrador' },
+    { value: 'secretaria', label: 'Secretaría' },
+    { value: 'terminal', label: 'Terminal' },
+    { value: 'recetario', label: 'Recetario / Farmacia' },
+    { value: 'arancelamiento', label: 'Arancelamiento / Facturador' }
+  ];
+  rolesAdicionales: string[] = [];
   //Inicio
   constructor(private fb:FormBuilder, public _pacienteService: PacienteService,
     private toastr: ToastrService,private router:Router,public _loginService:LoginService,
@@ -40,7 +50,7 @@ export class RegistroComponent implements OnInit{
       codArea: ['',Validators.required],
       passw1: ['',Validators.required],
       passw2: ['',Validators.required],
-      rol:['']
+      rol:['paciente']
       
     });
 
@@ -89,8 +99,13 @@ export class RegistroComponent implements OnInit{
           passw1: ['',Validators.required],
           codArea:[''],
           passw2: ['',Validators.required],
-          rol:[data.rol,Validators.required]
-        })
+          rol:[data.rol || 'paciente',Validators.required]
+        });
+        const principal = data.rol || 'paciente';
+        const adicionales = Array.isArray(data.rolesAdicionales) ? data.rolesAdicionales : [];
+        this.rolesAdicionales = Array.from(new Set(adicionales))
+          .filter((r): r is string => typeof r === 'string' && r !== principal)
+          .slice(0, this.maxRolesAdicionales);
         this.pacienteForm.get('passw2')?.valueChanges.subscribe(() => {
           this.checkPasswords();
         });
@@ -121,6 +136,33 @@ export class RegistroComponent implements OnInit{
     this.passwd = !this.passwd;
     
   }
+  onRolPrincipalChange(): void {
+    const principal = this.pacienteForm.get('rol')?.value || 'paciente';
+    this.rolesAdicionales = this.rolesAdicionales.filter((r) => r !== principal);
+  }
+  isRolPrincipal(rolValue: string): boolean {
+    return (this.pacienteForm.get('rol')?.value || 'paciente') === rolValue;
+  }
+  isRolAdicionalSeleccionado(rolValue: string): boolean {
+    return this.rolesAdicionales.includes(rolValue);
+  }
+  isRolAdicionalDeshabilitado(rolValue: string): boolean {
+    if (this.isRolPrincipal(rolValue)) return true;
+    return !this.isRolAdicionalSeleccionado(rolValue) && this.rolesAdicionales.length >= this.maxRolesAdicionales;
+  }
+  toggleRolAdicional(rolValue: string, checked: boolean): void {
+    if (this.isRolPrincipal(rolValue)) return;
+    if (checked) {
+      if (this.rolesAdicionales.includes(rolValue)) return;
+      if (this.rolesAdicionales.length >= this.maxRolesAdicionales) {
+        this.toastr.warning(`Solo puede asignar hasta ${this.maxRolesAdicionales} roles adicionales`);
+        return;
+      }
+      this.rolesAdicionales = [...this.rolesAdicionales, rolValue];
+    } else {
+      this.rolesAdicionales = this.rolesAdicionales.filter((r) => r !== rolValue);
+    }
+  }
   editarUsuario(){
     if (this.passwordMismatch) {
       this.toastr.error("Las contraseñas no coinciden.");
@@ -140,8 +182,9 @@ export class RegistroComponent implements OnInit{
       email:this.pacienteForm.get('uemail')?.value,
       strikes:0
     }
-    if(this.pacienteForm.get('rol')?.value){
-      PACIENTE.rol=this.pacienteForm.get('rol')?.value;
+    if(this._loginService.hasRole('admin') && this.pacienteForm.get('rol')?.value){
+      PACIENTE.rol = this.pacienteForm.get('rol')?.value;
+      PACIENTE.rolesAdicionales = this.rolesAdicionales;
     }
     this._pacienteService.putPaciente(PACIENTE).subscribe({
       next:(data) => {
@@ -175,15 +218,16 @@ export class RegistroComponent implements OnInit{
       email:this.pacienteForm.get('uemail')?.value,
       strikes:0
     }
-    if(this.pacienteForm.get('rol')?.value){
-      PACIENTE.rol=this.pacienteForm.get('rol')?.value;
+    if(this._loginService.hasRole('admin') && this.pacienteForm.get('rol')?.value){
+      PACIENTE.rol = this.pacienteForm.get('rol')?.value;
+      PACIENTE.rolesAdicionales = this.rolesAdicionales;
     }
     
     this._pacienteService.postPaciente(PACIENTE).subscribe({
       next:(data) => {
         if(data.status=='1'){
           this.toastr.success("Cuenta creada con éxito.")
-          if(this._loginService.rolLogged()=='admin')
+          if(this._loginService.hasRole('admin'))
           {
             
           this.router.navigateByUrl('/admin');

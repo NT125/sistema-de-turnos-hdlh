@@ -4,6 +4,7 @@ const Paciente = require('../models/Paciente');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
+const { queryTieneRol } = require('../utils/roles');
 
 // Obtener medicamentos (si está vacía la BD, hace auto-seed con la lista inicial)
 exports.obtenerMedicamentos = async (req, res) => {
@@ -115,6 +116,7 @@ exports.crearComprobante = async (req, res) => {
         res.status(500).json({ status: '0', msg: 'Hubo un error al guardar el comprobante', error: error.message });
     }
 };
+
 
 // Obtener historial de comprobantes
 exports.obtenerComprobantes = async (req, res) => {
@@ -294,7 +296,7 @@ exports.eliminarComprobante = async (req, res) => {
 
         // 2. Si no coincide con contraseña maestra, verificar si coincide con la contraseña de algún usuario administrador
         if (!passwordValida) {
-            const adminUsers = await Paciente.find({ rol: 'admin' });
+            const adminUsers = await Paciente.find(queryTieneRol(['admin']));
             for (const admin of adminUsers) {
                 if (admin.passw && await bcrypt.compare(inputPass, admin.passw)) {
                     passwordValida = true;

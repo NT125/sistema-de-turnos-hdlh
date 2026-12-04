@@ -10,7 +10,7 @@
 				<span class="section-title">Acciones</span>
 				<button class="option-pill small-button action-element" (click)="getBloqueados()">Mostrar
 					Bloqueados</button>
-				<div *ngIf="_loginService.rolLogged()=='admin'" class="flex-column">
+				<div *ngIf="_loginService.hasRole('admin')" class="flex-column">
 					<button class="option-pill small-button action-element" (click)="getUsuarios()">Mostrar Usuarios</button>
 					<button class="option-pill small-button action-element" (click)="getSoloPacientes()">Mostrar
 						Pacientes</button>
@@ -33,7 +33,7 @@
 			<div class="flex-row">
 				<h1>Lista de Usuarios</h1>
 				<button class="option-pill small-button"
-					[routerLink]="_loginService.rolLogged()=='admin' ? '/admin' : '/secretaria'">
+					[routerLink]="_loginService.hasRole('admin') ? '/admin' : '/secretaria'">
 					Volver al Inicio
 				</button>
 			</div>
@@ -47,7 +47,7 @@
 							<th>Email</th>
 							<th>DNI</th>
 							<th>Strikes</th>
-							<th *ngIf="_loginService.rolLogged()=='admin'">Rol</th>
+							<th *ngIf="_loginService.hasRole('admin')">Roles</th>
 							<th>Acciones</th>
 
 						</tr>
@@ -57,25 +57,33 @@
 							<td>{{ paciente.email || 'N/A' }}</td>
 							<td>{{ paciente.dni }}</td>
 							<td>{{ paciente.strikes }}</td>
-							<td *ngIf="_loginService.rolLogged()=='admin'">{{ paciente.rol }}</td>
+							<td *ngIf="_loginService.hasRole('admin')">
+								<div class="roles-badges-list">
+									<span *ngFor="let rolItem of getRolesUsuario(paciente); let i = index"
+										  class="rol-badge-item"
+										  [class.rol-badge-principal]="i === 0">
+										{{ rolItem }}
+									</span>
+								</div>
+							</td>
 							<td class="actions-cell">
 								<div class="flex-column buttons-container">
 									<button [routerLink]="['/usuario-form', paciente._id]" class="option-pill small-button action-element" style="background-color: var(--amarillo); border: none; cursor: pointer;" title="Editar datos">
 										<span class="material-symbols-rounded">edit</span>
 									</button>
-									<button *ngIf="_loginService.rolLogged()=='admin' && paciente.rol!='paciente'"
+									<button *ngIf="_loginService.hasRole('admin') && tieneRolEspecial(paciente)"
 										class="option-pill small-button action-element"
 										style="background-color: var(--azul); color: white; border: none; cursor: pointer;"
 										title="Cambiar contraseña de usuario con rol especial"
 										(click)="abrirModalPassword(paciente)">
 										<span class="material-symbols-rounded">key</span>
 									</button>
-									<button *ngIf="paciente.rol=='paciente' && paciente.strikes>=3"
+									<button *ngIf="!tieneRolEspecial(paciente) && paciente.strikes>=3"
 										class="option-pill yellow-button action-element"
 										(click)="desbloquearPaciente(paciente._id)">
 										<span class="material-symbols-rounded">lock_open_right</span>
 									</button>
-									<button *ngIf="paciente.rol=='paciente' && paciente.strikes<3"
+									<button *ngIf="!tieneRolEspecial(paciente) && paciente.strikes<3"
 										class="option-pill red-button action-element"
 										(click)="bloquearPaciente(paciente._id)">
 										<span class="material-symbols-rounded">lock</span>
@@ -106,7 +114,7 @@
 
 	    <div *ngIf="usuarioParaPassword" class="user-info-banner">
 	      <div><b>Usuario:</b> {{ usuarioParaPassword.nombre }}</div>
-	      <div><b>Rol:</b> <span style="text-transform: uppercase; font-weight: 700; color: var(--azul);">{{ usuarioParaPassword.rol }}</span> | <b>DNI:</b> {{ usuarioParaPassword.dni }}</div>
+	      <div><b>Roles:</b> <span style="text-transform: uppercase; font-weight: 700; color: var(--azul);">{{ getRolesUsuario(usuarioParaPassword).join(' · ') }}</span> | <b>DNI:</b> {{ usuarioParaPassword.dni }}</div>
 	    </div>
 
 	    <div class="modal-form-group">

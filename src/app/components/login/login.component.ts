@@ -72,6 +72,10 @@ export class LoginComponent implements OnInit, AfterViewInit{
           sessionStorage.setItem("token", paciente.token);
           localStorage.setItem("token",paciente.token);
           sessionStorage.setItem("rol", paciente.rol);
+          const roles = Array.isArray(paciente.roles) && paciente.roles.length > 0
+            ? paciente.roles
+            : (paciente.rol ? [paciente.rol] : []);
+          sessionStorage.setItem("roles", JSON.stringify(roles));
           sessionStorage.setItem("nombre", paciente.nombre);
           
           sessionStorage.setItem("strikes", paciente.strikes);

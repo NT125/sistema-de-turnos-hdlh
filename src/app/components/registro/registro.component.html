@@ -1,4 +1,4 @@
-<button class="option-pill-access red-button-access return" [routerLink]="_loginService.rolLogged()==='admin'? '/admin':'/'">
+<button class="option-pill-access red-button-access return" [routerLink]="_loginService.hasRole('admin')? '/admin':'/'">
     < Volver al inicio</button>
 
         <div class="login-page">
@@ -266,16 +266,32 @@
                         Las contraseñas no coinciden.
                     </div>
                 </div>
-                <div *ngIf="_loginService.rolLogged()=='admin'">
-                    <label for="rol">Rol</label>
-                    <select name="rol" id="rol"  formControlName="rol">
-                        <option value="admin" > Administrador </option>
-                        
-                        <option value="secretaria" > Secretaria </option>
-                        <option value="terminal" >Terminal </option>
-                        <option value="recetario" >Recetario / Farmacia </option>
-                        <option value="arancelamiento" >Arancelamiento / Facturador </option>
+                <div *ngIf="_loginService.hasRole('admin')" class="roles-admin-section">
+                    <label for="rol">Rol Principal</label>
+                    <select name="rol" id="rol" formControlName="rol" (change)="onRolPrincipalChange()">
+                        <option *ngFor="let r of rolesDisponibles" [value]="r.value">{{ r.label }}</option>
                     </select>
+
+                    <div class="roles-adicionales-box">
+                        <div class="roles-adicionales-header">
+                            <span class="roles-adicionales-title">Roles adicionales (opcional)</span>
+                            <span class="roles-counter-badge">{{ rolesAdicionales.length }} / {{ maxRolesAdicionales }}</span>
+                        </div>
+                        <small class="roles-adicionales-help">Puede asignar hasta {{ maxRolesAdicionales }} roles adicionales además del rol principal.</small>
+                        <div class="roles-checkbox-grid">
+                            <label *ngFor="let r of rolesDisponibles"
+                                   class="rol-checkbox-card"
+                                   [class.selected]="isRolAdicionalSeleccionado(r.value)"
+                                   [class.disabled]="isRolAdicionalDeshabilitado(r.value)">
+                                <input type="checkbox"
+                                       [checked]="isRolAdicionalSeleccionado(r.value)"
+                                       [disabled]="isRolAdicionalDeshabilitado(r.value)"
+                                       (change)="toggleRolAdicional(r.value, $any($event.target).checked)">
+                                <span>{{ r.label }}</span>
+                                <span class="rol-principal-tag" *ngIf="isRolPrincipal(r.value)">Principal</span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex-row">
                     <button type="button" class="option-pill-access" style="margin-bottom: 2rem" (click)="showHidePwd()" [ngClass]="{hidden: passwd}">

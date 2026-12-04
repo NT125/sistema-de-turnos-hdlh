@@ -11,14 +11,15 @@
                 <button *ngIf="!_loginService.userLoggedIn()" class="nav-item login-button" routerLink="/login">Iniciar Sesión</button>
                 <button *ngIf="_loginService.userLoggedIn()" class="nav-item turno-button" routerLink="/especialidades">SACAR TURNO</button>
                 <button *ngIf="_loginService.userLoggedIn()" class="nav-item misturnos-button" routerLink="/mis-turnos">MIS TURNOS</button>
-                <button *ngIf="_loginService.userLoggedIn() && (_loginService.rolLogged() === 'recetario' || _loginService.rolLogged() === 'admin')" class="nav-item turno-button" routerLink="/recetario">RECETARIO</button>
-                <button *ngIf="_loginService.userLoggedIn() && (_loginService.rolLogged() === 'arancelamiento' || _loginService.rolLogged() === 'admin')" class="nav-item turno-button" routerLink="/arancelamiento">ARANCELAMIENTO</button>
-                <button *ngIf="_loginService.userLoggedIn() && _loginService.rolLogged() !== 'paciente'" class="nav-item panel-button" [routerLink]="getPanelRoute()" title="Volver a panel de gestión">
-                    ⚙️ Modo {{ _loginService.rolLogged() | uppercase }}
+                <button *ngIf="_loginService.userLoggedIn() && _loginService.hasRole('recetario', 'admin')" class="nav-item turno-button" routerLink="/recetario">RECETARIO</button>
+                <button *ngIf="_loginService.userLoggedIn() && _loginService.hasRole('arancelamiento', 'admin')" class="nav-item turno-button" routerLink="/arancelamiento">ARANCELAMIENTO</button>
+                <button *ngFor="let panel of (_loginService.userLoggedIn() ? getSecondaryPanels() : [])"
+                        class="nav-item panel-button"
+                        [routerLink]="panel.route"
+                        title="Volver a panel de gestión">
+                    ⚙️ Modo {{ panel.rol | uppercase }}
                 </button>
                 <button *ngIf="_loginService.userLoggedIn()" class="nav-item logout-button" routerLink="/login" (click)="logout()">Cerrar Sesión</button>
-              
-                
             </div>
         </div>
     </div>
@@ -31,13 +32,15 @@
             <button *ngIf="!_loginService.userLoggedIn()" class="nav-item login-button" routerLink="/login">Iniciar Sesión</button>
             <button *ngIf="_loginService.userLoggedIn()" class="nav-item turno-button" routerLink="/especialidades">SACAR TURNO</button>
             <button *ngIf="_loginService.userLoggedIn()" class="nav-item misturnos-button" routerLink="/mis-turnos">MIS TURNOS</button>
-            <button *ngIf="_loginService.userLoggedIn() && (_loginService.rolLogged() === 'recetario' || _loginService.rolLogged() === 'admin')" class="nav-item turno-button" routerLink="/recetario">RECETARIO</button>
-            <button *ngIf="_loginService.userLoggedIn() && (_loginService.rolLogged() === 'arancelamiento' || _loginService.rolLogged() === 'admin')" class="nav-item turno-button" routerLink="/arancelamiento">ARANCELAMIENTO</button>
-            <button *ngIf="_loginService.userLoggedIn() && _loginService.rolLogged() !== 'paciente'" class="nav-item panel-button" [routerLink]="getPanelRoute()" title="Volver a panel de gestión">
-                ⚙️ Modo {{ _loginService.rolLogged() | uppercase }}
+            <button *ngIf="_loginService.userLoggedIn() && _loginService.hasRole('recetario', 'admin')" class="nav-item turno-button" routerLink="/recetario">RECETARIO</button>
+            <button *ngIf="_loginService.userLoggedIn() && _loginService.hasRole('arancelamiento', 'admin')" class="nav-item turno-button" routerLink="/arancelamiento">ARANCELAMIENTO</button>
+            <button *ngFor="let panel of (_loginService.userLoggedIn() ? getSecondaryPanels() : [])"
+                    class="nav-item panel-button"
+                    [routerLink]="panel.route"
+                    title="Volver a panel de gestión">
+                ⚙️ Modo {{ panel.rol | uppercase }}
             </button>
             <button *ngIf="_loginService.userLoggedIn()" class="nav-item logout-button" routerLink="/login" (click)="logout()">Cerrar Sesión</button>
-                
         </div>
     </div>
 </nav>

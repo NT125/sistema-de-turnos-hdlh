@@ -189,3 +189,25 @@
   cursor: not-allowed;
   transform: none;
 }
+
+.roles-badges-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.rol-badge-item {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.rol-badge-item.rol-badge-principal {
+  background-color: var(--azul);
+  color: #ffffff;
+}
