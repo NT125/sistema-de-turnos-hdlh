@@ -95,6 +95,7 @@ exports.obtenerPacientesStrikes = async(req,res) => {
 exports.actualizarPaciente = async(req,res) => {
     try{
         const payload = { ...req.body };
+        delete payload._id;
 
         if(payload.passw && typeof payload.passw === 'string' && payload.passw.trim() !== ''){
             payload.passw = bcrypt.hashSync(payload.passw.trim(), 12);

@@ -112,8 +112,8 @@
         </button>
       </div>
 
-      <button type="submit" [disabled]="usuarioForm.invalid" class="option-pill small-button" style="color: white; background-color: var(--verde); border: none; cursor: pointer; width: 100%;">
-        Guardar Cambios
+      <button type="submit" [disabled]="guardando" class="option-pill small-button" style="color: white; background-color: var(--verde); border: none; cursor: pointer; width: 100%;">
+        {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
       </button>
     </form>
   </div>
