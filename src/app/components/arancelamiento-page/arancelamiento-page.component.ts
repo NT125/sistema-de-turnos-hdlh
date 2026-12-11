@@ -10,6 +10,7 @@ import {
   ARANCEL_TIPOS_DATA,
   calcularTotalesArancelamiento,
   ComprobanteArancelamiento,
+  HonorarioProfesionalResumen,
   ItemCobroArancelamiento,
   ObraSocialArancel,
   PrestacionItem,
@@ -56,9 +57,11 @@ export class ArancelamientoPageComponent implements OnInit {
   paginaCatalogo: number = 1;
   readonly tamanioPaginaCatalogo: number = 50;
 
-  // Autocomplete por fila
+  // Autocomplete por fila (prácticas y profesionales)
   filaActivaSugerencias: number | null = null;
   sugerenciasFila: PrestacionItem[] = [];
+  filaActivaProfesional: number | null = null;
+  sugerenciasProfFila: ProfesionalStaff[] = [];
 
   // Ítems de la grilla de facturación/presupuesto
   items: ItemCobroArancelamiento[] = [];
@@ -284,6 +287,9 @@ export class ArancelamientoPageComponent implements OnInit {
       item: nuevoNumero,
       codigo: '',
       descripcion: '',
+      profesionalMatricula: '',
+      profesionalNombre: '',
+      profesionalEspecialidad: '',
       honorarios: 0,
       gastos: 0,
       medicacion: 0,
@@ -301,6 +307,9 @@ export class ArancelamientoPageComponent implements OnInit {
         item: 1,
         codigo: '',
         descripcion: '',
+        profesionalMatricula: '',
+        profesionalNombre: '',
+        profesionalEspecialidad: '',
         honorarios: 0,
         gastos: 0,
         medicacion: 0,
@@ -314,6 +323,121 @@ export class ArancelamientoPageComponent implements OnInit {
     }
     this.items.splice(index, 1);
     this.items.forEach((it, idx) => (it.item = idx + 1));
+  }
+
+  // Autocompletado y búsqueda rápida de Profesional por ítem (matrícula, nombre o especialidad)
+  onBuscarProfesionalFila(index: number, valor: string): void {
+    const fila = this.items[index];
+    const qRaw = (valor || '').toString();
+    const q = qRaw.trim().toLowerCase();
+
+    if (!q) {
+      fila.profesionalMatricula = '';
+      fila.profesionalEspecialidad = '';
+      this.sugerenciasProfFila = [];
+      this.filaActivaProfesional = null;
+      return;
+    }
+
+    // Si cambió el texto respecto a la matrícula previamente resuelta, limpiar metadatos viejos hasta confirmar
+    const coincideExactoNombre = this.profesionalesStaff.find(
+      (p) => p.nombre.trim().toLowerCase() === q
+    );
+    if (coincideExactoNombre) {
+      fila.profesionalMatricula = `${coincideExactoNombre.matricula || ''}`.trim();
+      fila.profesionalEspecialidad = this.formatearEspecialidadProf(coincideExactoNombre);
+    } else {
+      const coincideMatExacta = this.profesionalesStaff.find(
+        (p) => `${p.matricula || ''}`.trim().toLowerCase() === q
+      );
+      if (coincideMatExacta) {
+        fila.profesionalMatricula = `${coincideMatExacta.matricula || ''}`.trim();
+        fila.profesionalEspecialidad = this.formatearEspecialidadProf(coincideMatExacta);
+      } else {
+        fila.profesionalMatricula = '';
+        fila.profesionalEspecialidad = '';
+      }
+    }
+
+    this.filaActivaProfesional = index;
+    const matches: ProfesionalStaff[] = [];
+    for (let i = 0; i < this.profesionalesStaff.length; i++) {
+      const p = this.profesionalesStaff[i];
+      if (
+        `${p.matricula || ''}`.toLowerCase().includes(q) ||
+        (p.nombre && p.nombre.toLowerCase().includes(q)) ||
+        (p.especialidad && p.especialidad.toLowerCase().includes(q)) ||
+        (p.subespecialidad && p.subespecialidad.toLowerCase().includes(q))
+      ) {
+        matches.push(p);
+        if (matches.length >= 20) break;
+      }
+    }
+    this.sugerenciasProfFila = matches;
+  }
+
+  onFocusProfesionalFila(index: number): void {
+    const fila = this.items[index];
+    const q = (fila.profesionalNombre || fila.profesionalMatricula || '').trim();
+    if (q.length > 0) {
+      this.onBuscarProfesionalFila(index, q);
+    } else {
+      this.filaActivaProfesional = index;
+      this.sugerenciasProfFila = this.profesionalesStaff.slice(0, 20);
+    }
+  }
+
+  onConfirmarProfesionalFila(index: number): void {
+    const fila = this.items[index];
+    const q = (fila.profesionalNombre || '').toString().trim().toLowerCase();
+    if (!q) return;
+
+    const porMatricula = this.profesionalesStaff.find(
+      (p) => `${p.matricula || ''}`.trim().toLowerCase() === q
+    );
+    if (porMatricula) {
+      this.seleccionarProfesionalFila(index, porMatricula);
+      return;
+    }
+
+    const porNombre = this.profesionalesStaff.find(
+      (p) => p.nombre.trim().toLowerCase() === q
+    );
+    if (porNombre) {
+      this.seleccionarProfesionalFila(index, porNombre);
+      return;
+    }
+
+    this.filaActivaProfesional = null;
+  }
+
+  cerrarSugerenciasProfConDelay(index: number): void {
+    setTimeout(() => {
+      if (this.filaActivaProfesional === index) {
+        this.onConfirmarProfesionalFila(index);
+        this.filaActivaProfesional = null;
+      }
+    }, 180);
+  }
+
+  seleccionarProfesionalFila(index: number, prof: ProfesionalStaff): void {
+    const fila = this.items[index];
+    fila.profesionalMatricula = `${prof.matricula || ''}`.trim();
+    fila.profesionalNombre = prof.nombre;
+    fila.profesionalEspecialidad = this.formatearEspecialidadProf(prof);
+    this.filaActivaProfesional = null;
+    this.sugerenciasProfFila = [];
+  }
+
+  limpiarProfesionalFila(index: number): void {
+    const fila = this.items[index];
+    fila.profesionalMatricula = '';
+    fila.profesionalNombre = '';
+    fila.profesionalEspecialidad = '';
+    if (this.filaActivaProfesional === index) {
+      this.filaActivaProfesional = null;
+      this.sugerenciasProfFila = [];
+    }
   }
 
   // Búsqueda inline rápida por código o descripción
@@ -422,6 +546,9 @@ export class ArancelamientoPageComponent implements OnInit {
         item: this.items.length + 1,
         codigo: prestacion.codigo || 'S/C',
         descripcion: prestacion.descripcion,
+        profesionalMatricula: '',
+        profesionalNombre: '',
+        profesionalEspecialidad: '',
         honorarios: Number(prestacion.honorarios || 0),
         gastos: Number(prestacion.gastos || 0),
         medicacion: Number(prestacion.medicacion || 0),
@@ -442,6 +569,10 @@ export class ArancelamientoPageComponent implements OnInit {
 
   get resumenTotales(): TotalesArancelamientoResumen {
     return calcularTotalesArancelamiento(this.items);
+  }
+
+  get honorariosPorProfesional(): HonorarioProfesionalResumen[] {
+    return this.resumenTotales.honorariosPorProfesional;
   }
 
   get totalHonorarios(): number {
@@ -544,19 +675,42 @@ export class ArancelamientoPageComponent implements OnInit {
       return;
     }
 
+    const matriculasUnicas = Array.from(
+      new Set(
+        itemsValidos
+          .map(it => (it.profesionalMatricula || '').toString().trim())
+          .filter(Boolean)
+      )
+    );
+    const nombresUnicos = Array.from(
+      new Set(
+        itemsValidos
+          .map(it => (it.profesionalNombre || '').toString().trim())
+          .filter(Boolean)
+      )
+    );
+    const especialidadesUnicas = Array.from(
+      new Set(
+        itemsValidos
+          .map(it => (it.profesionalEspecialidad || '').toString().trim())
+          .filter(Boolean)
+      )
+    );
+
     const comprobante: ComprobanteArancelamiento = {
       tipoDocumento: this.tipoDocumento,
       fecha: this.fecha,
       paciente: this.paciente.trim(),
       dni: `${this.dni}`.trim(),
       referencia: this.referencia ? this.referencia.trim() : '',
-      profesionalMatricula: this.profesionalMatricula ? `${this.profesionalMatricula}`.trim() : '',
-      profesionalNombre: this.profesionalNombre ? this.profesionalNombre.trim() : '',
-      profesionalEspecialidad: this.profesionalEspecialidad ? this.profesionalEspecialidad.trim() : '',
+      profesionalMatricula: matriculasUnicas.join(' / '),
+      profesionalNombre: nombresUnicos.join(' / '),
+      profesionalEspecialidad: especialidadesUnicas.join(' / '),
       tipoPaciente: this.tipoPaciente,
       porcentajeRecargo: this.porcentajeRecargo,
       observaciones: this.observaciones ? this.observaciones.trim() : '',
       items: itemsValidos,
+      honorariosPorProfesional: this.honorariosPorProfesional,
       totalHonorarios: this.totalHonorarios,
       totalGastos: this.totalGastos,
       totalMedicacion: this.totalMedicacion,
@@ -663,7 +817,13 @@ export class ArancelamientoPageComponent implements OnInit {
     if (c.fecha) {
       this.fecha = new Date(c.fecha).toISOString().split('T')[0];
     }
-    this.items = c.items.map((it, idx) => ({ ...it, item: idx + 1 }));
+    this.items = c.items.map((it, idx) => ({
+      ...it,
+      item: idx + 1,
+      profesionalMatricula: it.profesionalMatricula || (c.profesionalMatricula && !it.profesionalNombre ? c.profesionalMatricula : ''),
+      profesionalNombre: it.profesionalNombre || (c.profesionalNombre && Number(it.honorarios || 0) > 0 ? c.profesionalNombre : ''),
+      profesionalEspecialidad: it.profesionalEspecialidad || (c.profesionalEspecialidad && !it.profesionalNombre && Number(it.honorarios || 0) > 0 ? c.profesionalEspecialidad : '')
+    }));
     this.mostrarHistorial = false;
     this.vistaActual = 'facturador';
     this.toastr.info(`${this.tipoDocumento} ${c.numeroComprobante || ''} cargado en pantalla`);

@@ -270,7 +270,9 @@ exports.obtenerComprobantes = async (req, res) => {
                 { referencia: regex },
                 { tipoPaciente: regex },
                 { profesionalNombre: regex },
-                { profesionalMatricula: regex }
+                { profesionalMatricula: regex },
+                { 'items.profesionalNombre': regex },
+                { 'items.profesionalMatricula': regex }
             ];
         }
 

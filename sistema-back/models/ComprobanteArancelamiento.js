@@ -4,6 +4,9 @@ const ItemArancelamientoSchema = new mongoose.Schema({
     item: { type: Number },
     codigo: { type: String, default: '' },
     descripcion: { type: String, required: true },
+    profesionalMatricula: { type: String, default: '' },
+    profesionalNombre: { type: String, default: '' },
+    profesionalEspecialidad: { type: String, default: '' },
     honorarios: { type: Number, default: 0 },
     gastos: { type: Number, default: 0 },
     medicacion: { type: Number, default: 0 },
@@ -66,6 +69,13 @@ const ComprobanteArancelamientoSchema = new mongoose.Schema({
         default: ''
     },
     items: [ItemArancelamientoSchema],
+    honorariosPorProfesional: [{
+        _id: false,
+        matricula: { type: String, default: '' },
+        nombre: { type: String, default: '' },
+        especialidad: { type: String, default: '' },
+        totalHonorarios: { type: Number, default: 0 }
+    }],
     totalHonorarios: {
         type: Number,
         default: 0

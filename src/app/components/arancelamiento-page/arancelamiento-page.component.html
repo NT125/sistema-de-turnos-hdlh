@@ -383,61 +383,6 @@
             placeholder="Notas o aclaraciones del presupuesto / cobro"
             class="form-control">
         </div>
-
-        <datalist id="listaMatriculasStaff">
-          <option *ngFor="let prof of profesionalesStaff" [value]="prof.matricula">
-            {{ prof.nombre }} · {{ prof.especialidad }}
-          </option>
-        </datalist>
-
-        <div class="form-group col-matricula">
-          <label for="inputMatricula">Matrícula Profesional:</label>
-          <div class="input-con-accion">
-            <input
-              id="inputMatricula"
-              type="text"
-              [(ngModel)]="profesionalMatricula"
-              (ngModelChange)="onMatriculaChange($event)"
-              (keyup.enter)="buscarProfesionalPorMatricula()"
-              list="listaMatriculasStaff"
-              placeholder="Ej: 2915"
-              class="form-control">
-            <button
-              type="button"
-              class="btn-buscar-icon no-print"
-              (click)="buscarProfesionalPorMatricula()"
-              aria-label="Buscar profesional por matrícula"
-              title="Buscar profesional por matrícula">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-              </svg>
-            </button>
-          </div>
-          <small class="matricula-hint no-print" *ngIf="profesionalNoEncontrado && !profesionalNombre">
-            Matrícula no encontrada en el staff (puede completar el nombre manualmente).
-          </small>
-        </div>
-
-        <div class="form-group col-prof">
-          <label for="inputProfesional">Profesional (Honorarios):</label>
-          <input
-            id="inputProfesional"
-            type="text"
-            [(ngModel)]="profesionalNombre"
-            placeholder="Se completa automáticamente al ingresar matrícula"
-            class="form-control">
-        </div>
-
-        <div class="form-group col-esp">
-          <label for="inputEspecialidad">Especialidad:</label>
-          <input
-            id="inputEspecialidad"
-            type="text"
-            [(ngModel)]="profesionalEspecialidad"
-            placeholder="Especialidad del profesional"
-            class="form-control">
-        </div>
       </div>
 
       <!-- Grilla de Prácticas -->
@@ -448,6 +393,7 @@
               <th class="th-item">N.°</th>
               <th class="th-code">Código</th>
               <th class="th-desc">Descripción / Práctica</th>
+              <th class="th-prof">Profesional (Honorarios)</th>
               <th class="th-cant">Cant.</th>
               <th class="th-unit">Valor Unit. ($)</th>
               <th class="th-sub">Subtotal ($)</th>
@@ -488,7 +434,7 @@
                   <span *ngIf="row.medicacion > 0"> · Med: ${{ row.medicacion | number:'1.2-2' }}</span>
                 </div>
 
-                <!-- Dropdown de autocompletado rápido -->
+                <!-- Dropdown de autocompletado rápido de prácticas -->
                 <div class="autocomplete-dropdown no-print" *ngIf="filaActivaSugerencias === idx && sugerenciasFila.length > 0">
                   <div
                     class="autocomplete-item"
@@ -497,6 +443,46 @@
                     <span class="sug-code">{{ sug.codigo }}</span>
                     <span class="sug-desc">{{ sug.descripcion }}</span>
                     <span class="sug-price">${{ sug.total | number:'1.2-2' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td class="td-prof" style="position: relative;">
+                <div class="prof-input-wrapper">
+                  <input
+                    type="text"
+                    [(ngModel)]="row.profesionalNombre"
+                    (ngModelChange)="onBuscarProfesionalFila(idx, $event)"
+                    (focus)="onFocusProfesionalFila(idx)"
+                    (keyup.enter)="onConfirmarProfesionalFila(idx)"
+                    (blur)="cerrarSugerenciasProfConDelay(idx)"
+                    placeholder="Matrícula o apellido..."
+                    class="table-input prof-input">
+                  <button
+                    *ngIf="row.profesionalNombre || row.profesionalMatricula"
+                    type="button"
+                    class="btn-clear-prof-fila no-print"
+                    (mousedown)="$event.preventDefault(); limpiarProfesionalFila(idx)"
+                    title="Quitar profesional de esta práctica">
+                    ✕
+                  </button>
+                </div>
+
+                <div class="desglose-mini prof-meta-mini" *ngIf="row.profesionalMatricula || row.profesionalEspecialidad">
+                  <span *ngIf="row.profesionalMatricula">Mat. {{ row.profesionalMatricula }}</span>
+                  <span *ngIf="row.profesionalMatricula && row.profesionalEspecialidad"> · </span>
+                  <span *ngIf="row.profesionalEspecialidad">{{ row.profesionalEspecialidad }}</span>
+                </div>
+
+                <!-- Dropdown de autocompletado rápido de profesionales -->
+                <div class="autocomplete-dropdown autocomplete-prof-dropdown no-print" *ngIf="filaActivaProfesional === idx && sugerenciasProfFila.length > 0">
+                  <div
+                    class="autocomplete-item"
+                    *ngFor="let prof of sugerenciasProfFila"
+                    (mousedown)="seleccionarProfesionalFila(idx, prof)">
+                    <span class="sug-code">Mat. {{ prof.matricula }}</span>
+                    <span class="sug-desc">{{ prof.nombre }}</span>
+                    <span class="sug-esp">{{ prof.especialidad }}</span>
                   </div>
                 </div>
               </td>
@@ -566,10 +552,11 @@
       <div class="totales-wrapper">
         <div class="totales-observaciones-print print-only">
           <p><b>Condición:</b> {{ tipoPaciente }} (+{{ porcentajeRecargo }}%)</p>
-          <p *ngIf="profesionalNombre || profesionalMatricula">
-            <b>Profesional (Honorarios):</b> {{ profesionalNombre || 'Sin especificar' }}
-            <span *ngIf="profesionalMatricula"> · Mat. {{ profesionalMatricula }}</span>
-            <span *ngIf="profesionalEspecialidad"> ({{ profesionalEspecialidad }})</span>
+          <p *ngIf="honorariosPorProfesional.length > 0">
+            <b>Profesionales (Honorarios):</b>
+            <span *ngFor="let hp of honorariosPorProfesional; let last = last">
+              {{ hp.nombre }}<span *ngIf="hp.matricula"> (Mat. {{ hp.matricula }})</span>{{ !last ? ', ' : '' }}
+            </span>
           </p>
           <p *ngIf="referencia"><b>Empresa / ART / Ref.:</b> {{ referencia }}</p>
           <p><b>Observaciones:</b> {{ observaciones || 'Sin observaciones' }}</p>
@@ -577,6 +564,16 @@
         </div>
 
         <div class="totales-card">
+          <div class="honorarios-profesionales-desglose" *ngIf="honorariosPorProfesional.length > 0">
+            <div class="total-row total-prof-row" *ngFor="let hp of honorariosPorProfesional">
+              <span class="total-prof-label">
+                {{ hp.nombre }}
+                <small class="total-prof-mat" *ngIf="hp.matricula">(Mat. {{ hp.matricula }})</small>
+              </span>
+              <span class="total-prof-amount">${{ hp.totalHonorarios | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
           <div class="total-row">
             <span class="total-label">Total Honorarios:</span>
             <span class="total-amount">${{ totalHonorarios | number:'1.2-2' }}</span>
@@ -587,7 +584,7 @@
             <span class="total-amount">${{ totalGastos | number:'1.2-2' }}</span>
           </div>
 
-          <div class="total-row" *ngIf="totalMedicacion > 0">
+          <div class="total-row">
             <span class="total-label">Total Medicación:</span>
             <span class="total-amount">${{ totalMedicacion | number:'1.2-2' }}</span>
           </div>

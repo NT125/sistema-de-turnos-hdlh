@@ -61,6 +61,9 @@ export interface ItemCobroArancelamiento {
   item: number;
   codigo: string;
   descripcion: string;
+  profesionalMatricula?: string;
+  profesionalNombre?: string;
+  profesionalEspecialidad?: string;
   honorarios: number;
   gastos: number;
   medicacion: number;
@@ -71,7 +74,15 @@ export interface ItemCobroArancelamiento {
   importeCobrar: number;
 }
 
+export interface HonorarioProfesionalResumen {
+  matricula: string;
+  nombre: string;
+  especialidad: string;
+  totalHonorarios: number;
+}
+
 export interface TotalesArancelamientoResumen {
+  honorariosPorProfesional: HonorarioProfesionalResumen[];
   totalHonorarios: number;
   totalGastos: number;
   totalMedicacion: number;
@@ -100,14 +111,43 @@ export function calcularTotalesArancelamiento(items: ItemCobroArancelamiento[]):
   let subAcc = 0;
   let impAcc = 0;
 
+  const mapaProfesionales = new Map<string, { matricula: string; nombre: string; especialidad: string; totalHonorarios: number }>();
+  let honSinProfesionalAcc = 0;
+  let hayProfesionalesAsignados = false;
+
   for (const it of validos) {
     const cant = Number(it.cantidad || 1);
     const factor = 1 + Number(it.porcentajeRecargo || 0) / 100;
-    honAcc += Number(it.honorarios || 0) * cant * factor;
+    const honLinea = Number(it.honorarios || 0) * cant * factor;
+    honAcc += honLinea;
     gasAcc += Number(it.gastos || 0) * cant * factor;
     medAcc += Number(it.medicacion || 0) * cant * factor;
     subAcc += Number(it.subtotal || 0);
     impAcc += Number(it.importeCobrar || 0);
+
+    const mat = (it.profesionalMatricula || '').toString().trim();
+    const nom = (it.profesionalNombre || '').toString().trim();
+    const esp = (it.profesionalEspecialidad || '').toString().trim();
+
+    if (mat || nom) {
+      hayProfesionalesAsignados = true;
+      const key = mat ? `mat:${mat.toLowerCase()}` : `nom:${nom.toLowerCase()}`;
+      const existente = mapaProfesionales.get(key);
+      if (existente) {
+        existente.totalHonorarios += honLinea;
+        if (!existente.especialidad && esp) existente.especialidad = esp;
+        if (!existente.matricula && mat) existente.matricula = mat;
+      } else {
+        mapaProfesionales.set(key, {
+          matricula: mat,
+          nombre: nom || `Mat. ${mat}`,
+          especialidad: esp,
+          totalHonorarios: honLinea
+        });
+      }
+    } else if (honLinea > 0) {
+      honSinProfesionalAcc += honLinea;
+    }
   }
 
   const honBase = round2(honAcc);
@@ -136,9 +176,40 @@ export function calcularTotalesArancelamiento(items: ItemCobroArancelamiento[]):
     }
   }
 
+  const honorariosPorProfesional: HonorarioProfesionalResumen[] = Array.from(mapaProfesionales.values())
+    .map((p) => ({
+      matricula: p.matricula,
+      nombre: p.nombre,
+      especialidad: p.especialidad,
+      totalHonorarios: round2(p.totalHonorarios)
+    }))
+    .filter((p) => p.totalHonorarios > 0);
+
+  if (hayProfesionalesAsignados && round2(honSinProfesionalAcc) > 0) {
+    honorariosPorProfesional.push({
+      matricula: '',
+      nombre: 'Otros honorarios (sin asignar)',
+      especialidad: '',
+      totalHonorarios: round2(honSinProfesionalAcc)
+    });
+  }
+
+  // Conciliar posibles diferencias de centavos o ajuste por redondeo cuando hubo ajuste en honorarios
+  if (honorariosPorProfesional.length > 0) {
+    const sumaGrupos = round2(honorariosPorProfesional.reduce((acc, g) => acc + g.totalHonorarios, 0));
+    const deltaGrupos = round2(totalHonorarios - sumaGrupos);
+    if (deltaGrupos !== 0) {
+      const ultimo = honorariosPorProfesional[honorariosPorProfesional.length - 1];
+      if (round2(ultimo.totalHonorarios + deltaGrupos) >= 0) {
+        ultimo.totalHonorarios = round2(ultimo.totalHonorarios + deltaGrupos);
+      }
+    }
+  }
+
   const totalRecargo = round2(totalACobrar - subtotalGeneral);
 
   return {
+    honorariosPorProfesional,
     totalHonorarios,
     totalGastos,
     totalMedicacion,
@@ -166,6 +237,7 @@ export interface ComprobanteArancelamiento {
   porcentajeRecargo: number;
   observaciones?: string;
   items: ItemCobroArancelamiento[];
+  honorariosPorProfesional?: HonorarioProfesionalResumen[];
   totalHonorarios?: number;
   totalGastos?: number;
   totalMedicacion?: number;

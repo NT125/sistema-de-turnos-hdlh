@@ -567,7 +567,7 @@
 
 .items-table {
   width: 100% !important;
-  min-width: 920px;
+  min-width: 1060px;
   border-collapse: collapse;
 }
 
@@ -586,14 +586,57 @@
   vertical-align: top;
 }
 
-.th-item, .td-item { width: 48px; text-align: center !important; }
-.th-code, .td-code { width: 115px; }
-.th-cant, .td-cant { width: 72px; }
-.th-unit, .td-unit { width: 120px; }
-.th-sub, .td-sub { width: 125px; text-align: right !important; }
-.th-porc, .td-porc { width: 82px; text-align: center !important; }
-.th-cobro, .td-cobro { width: 135px; text-align: right !important; }
-.th-accion, .td-accion { width: 64px; text-align: center !important; }
+.th-item, .td-item { width: 44px; text-align: center !important; }
+.th-code, .td-code { width: 105px; }
+.th-prof, .td-prof { width: 225px; }
+.th-cant, .td-cant { width: 68px; }
+.th-unit, .td-unit { width: 112px; }
+.th-sub, .td-sub { width: 116px; text-align: right !important; }
+.th-porc, .td-porc { width: 76px; text-align: center !important; }
+.th-cobro, .td-cobro { width: 126px; text-align: right !important; }
+.th-accion, .td-accion { width: 58px; text-align: center !important; }
+
+.prof-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.prof-input {
+  padding-right: 1.65rem !important;
+}
+
+.btn-clear-prof-fila {
+  position: absolute;
+  right: 5px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0.2rem 0.3rem;
+}
+
+.btn-clear-prof-fila:hover {
+  color: var(--danger-text);
+}
+
+.prof-meta-mini {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.autocomplete-prof-dropdown {
+  min-width: 310px;
+  right: auto;
+}
+
+.sug-esp {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
 
 .table-input {
   width: 100% !important;
@@ -736,11 +779,41 @@
 }
 
 .totales-card {
-  width: 370px !important;
+  width: 390px !important;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   padding: 1rem 1.25rem;
+}
+
+.honorarios-profesionales-desglose {
+  border-bottom: 1px dashed var(--border-strong);
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.35rem;
+}
+
+.total-prof-row {
+  padding: 0.28rem 0;
+  font-size: 0.9rem;
+  color: var(--heading-color);
+  font-weight: 700;
+}
+
+.total-prof-label {
+  display: inline-flex;
+  flex-direction: column;
+  padding-right: 0.75rem;
+}
+
+.total-prof-mat {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.total-prof-amount {
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .total-row {
@@ -1048,7 +1121,11 @@
   .items-table th { background: #252c61 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .items-table th, .items-table td { border: 1px solid #333 !important; color: #000000 !important; }
   .totales-wrapper { justify-content: space-between !important; }
-  .totales-card { border: 1px solid #000 !important; background: #ffffff !important; color: #000000 !important; width: 320px !important; }
+  .totales-card { border: 1px solid #000 !important; background: #ffffff !important; color: #000000 !important; width: 340px !important; }
+  .total-prof-row { color: #252c61 !important; }
+  .total-prof-mat { color: #334155 !important; }
+  .honorarios-profesionales-desglose { border-bottom-color: #64748b !important; }
+  .prof-input { padding-right: 0 !important; }
   .print-only { display: block !important; }
   .firmas-section { display: flex !important; justify-content: space-between !important; margin-top: 3rem; padding: 0 2rem; }
   .firma-block { width: 240px !important; text-align: center; font-size: 0.85rem; font-weight: 700; }
