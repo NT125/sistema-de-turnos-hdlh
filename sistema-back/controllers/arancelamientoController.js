@@ -105,6 +105,9 @@ exports.actualizarProfesional = async (req, res) => {
         res.json({ msg: 'Profesional actualizado con éxito', profesional });
     } catch (error) {
         console.error('Error al actualizar profesional:', error);
+        if (error.code === 11000) {
+            return res.status(400).json({ msg: 'Ya existe un profesional con esa matrícula' });
+        }
         res.status(500).json({ msg: 'Error al actualizar profesional' });
     }
 };

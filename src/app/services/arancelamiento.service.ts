@@ -35,6 +35,18 @@ export class ArancelamientoService {
       );
   }
 
+  crearProfesional(prof: Partial<ProfesionalStaff>): Observable<any> {
+    return this.http.post<any>(`${this.url}/profesionales`, prof, this.createHeader());
+  }
+
+  actualizarProfesional(id: string, data: Partial<ProfesionalStaff>): Observable<any> {
+    return this.http.put<any>(`${this.url}/profesionales/${id}`, data, this.createHeader());
+  }
+
+  eliminarProfesional(id: string): Observable<any> {
+    return this.http.delete<any>(`${this.url}/profesionales/${id}`, this.createHeader());
+  }
+
   getObrasSocialesArancel(): Observable<ObraSocialArancel[]> {
     return this.http.get<ObraSocialArancel[]>(`${this.url}/obras-sociales`, this.createHeader())
       .pipe(

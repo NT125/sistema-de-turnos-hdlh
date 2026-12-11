@@ -13,6 +13,9 @@
     <button type="button" class="tab-btn" [class.active]="vistaActual === 'nomenclador'" (click)="cambiarVista('nomenclador')">
       📚 Gestionar Nomenclador ({{ nomencladorCatalogo.length }})
     </button>
+    <button type="button" class="tab-btn" [class.active]="vistaActual === 'profesionales'" (click)="cambiarVista('profesionales')">
+      🩺 Gestionar Profesionales ({{ profesionalesStaff.length }})
+    </button>
     <button type="button" class="tab-btn btn-modo-paciente-tab" routerLink="/" title="Pasar a Modo Paciente para sacar turnos o ver mis turnos">
       👤 Modo Paciente
     </button>
@@ -62,6 +65,19 @@
           </p>
           <div class="opt-footer">
             <span class="btn-opt-action">Gestionar Códigos y Aranceles →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="option-card-hub opt-profesionales" (click)="cambiarVista('profesionales')">
+        <div class="option-icon-bubble">🩺</div>
+        <div class="option-content">
+          <h2 class="opt-title">Gestionar Profesionales</h2>
+          <p class="opt-desc">
+            Administrar el padrón de <b>{{ profesionalesStaff.length }}</b> médicos y profesionales: dar de alta nuevas matrículas, actualizar especialidad o dedicación y dar de baja.
+          </p>
+          <div class="opt-footer">
+            <span class="btn-opt-action">Gestionar Matrículas y Staff →</span>
           </div>
         </div>
       </div>
@@ -714,6 +730,89 @@
   </section>
 
   <!-- ======================================================== -->
+  <!-- VISTA 4: GESTIÓN DE PROFESIONALES (STAFF Y MATRÍCULAS) -->
+  <!-- ======================================================== -->
+  <section class="gestion-nomenclador-section no-print" *ngIf="vistaActual === 'profesionales'">
+    <div class="view-header-bar">
+      <button type="button" class="btn-back-menu" (click)="cambiarVista('inicio')">
+        ← Volver al Menú Principal
+      </button>
+      <div class="view-header-actions">
+        <button type="button" class="btn-sub-action" (click)="cambiarVista('facturador')">
+          🧾 Ir a Hacer Presupuesto / Cobro
+        </button>
+      </div>
+    </div>
+
+    <div class="nom-mgmt-card">
+      <div class="nom-mgmt-header">
+        <div>
+          <h2 class="section-h2">🩺 Gestión de Profesionales y Matrículas</h2>
+          <span class="section-sub">Padrón de médicos y profesionales para asignación de honorarios en presupuestos</span>
+        </div>
+        <div>
+          <button type="button" class="btn-add-nom-main" (click)="abrirModalNuevoProf()">
+            ➕ Dar de Alta Profesional
+          </button>
+        </div>
+      </div>
+
+      <div class="nom-search-toolbar">
+        <input
+          type="text"
+          [(ngModel)]="filtroGestionProf"
+          placeholder="Buscar por matrícula, apellido/nombre o especialidad..."
+          class="form-control nom-search-input">
+        <span class="nom-count-pill">
+          Mostrando {{ profesionalesGestionFiltrados.length }} de {{ profesionalesStaff.length }} profesionales
+        </span>
+      </div>
+
+      <div class="table-responsive-box">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width: 110px; text-align: center;">Matrícula</th>
+              <th>Apellido y Nombre</th>
+              <th>Especialidad / Subespecialidad</th>
+              <th style="width: 170px;">Dedicación / Atención</th>
+              <th style="width: 170px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let prof of profesionalesGestionFiltrados">
+              <td style="text-align: center;"><span class="code-pill">{{ prof.matricula }}</span></td>
+              <td><b>{{ prof.nombre }}</b></td>
+              <td>
+                {{ prof.especialidad }}
+                <small *ngIf="prof.subespecialidad" style="display:block; color:#64748b;">Subesp.: {{ prof.subespecialidad }}</small>
+              </td>
+              <td>
+                <span *ngIf="prof.dedicacion">{{ prof.dedicacion }}</span>
+                <small *ngIf="prof.tipoAtencion" style="display:block; color:#64748b;">{{ prof.tipoAtencion }}</small>
+                <span *ngIf="!prof.dedicacion && !prof.tipoAtencion" style="color:#94a3b8;">-</span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <button type="button" class="btn-mini-edit" (click)="abrirModalEditarProf(prof)">
+                  ✏️ Editar
+                </button>
+                <button type="button" class="btn-mini-delete" (click)="eliminarProfesional(prof)" style="margin-left: 0.4rem;">
+                  🗑️ Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="profesionalesGestionFiltrados.length === 0">
+              <td colspan="5" style="text-align: center; padding: 2rem; color: #777;">
+                No se encontraron profesionales con ese criterio de búsqueda.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
   <!-- MODALES GLOBALES -->
   <!-- ======================================================== -->
 
@@ -979,6 +1078,66 @@
         <button type="button" class="btn-action btn-cancel" (click)="cerrarModalPrestacion()">Cancelar</button>
         <button type="button" class="btn-action btn-save" (click)="guardarPrestacion()" [disabled]="guardandoPrestacion">
           {{ guardandoPrestacion ? 'Guardando...' : (modoEdicionPrestacion ? 'Actualizar Práctica' : 'Crear Práctica') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alta / Edición de Profesional -->
+  <div class="modal-backdrop modal-backdrop-med" *ngIf="mostrarModalProf" (click)="cerrarModalProf()">
+    <div class="modal-box modal-box-sm" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">{{ modoEdicionProf ? '✏️ Modificar Profesional' : '➕ Nuevo Profesional' }}</h2>
+          <span class="modal-subtitle">Actualice el padrón de matrículas para presupuestos</span>
+        </div>
+        <button type="button" class="btn-close-modal" (click)="cerrarModalProf()">✕</button>
+      </div>
+
+      <div class="modal-body-content">
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.8rem; margin-bottom: 0.9rem;">
+          <div>
+            <label class="modal-label">Matrícula *</label>
+            <input type="text" [(ngModel)]="profSeleccionado.matricula" placeholder="Ej: 2915" class="form-control">
+          </div>
+          <div>
+            <label class="modal-label">Apellido y Nombre *</label>
+            <input type="text" [(ngModel)]="profSeleccionado.nombre" placeholder="Apellido y Nombre..." class="form-control">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 0.9rem;">
+          <div>
+            <label class="modal-label">Especialidad *</label>
+            <input type="text" [(ngModel)]="profSeleccionado.especialidad" placeholder="Ej: Cardiología" class="form-control">
+          </div>
+          <div>
+            <label class="modal-label">Subespecialidad</label>
+            <input type="text" [(ngModel)]="profSeleccionado.subespecialidad" placeholder="Opcional..." class="form-control">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 0.9rem;">
+          <div>
+            <label class="modal-label">Dedicación</label>
+            <input type="text" [(ngModel)]="profSeleccionado.dedicacion" placeholder="Ej: Full Time / Part Time" class="form-control">
+          </div>
+          <div>
+            <label class="modal-label">Tipo de Atención</label>
+            <input type="text" [(ngModel)]="profSeleccionado.tipoAtencion" placeholder="Ej: Adultos / Ambos" class="form-control">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.5rem;">
+          <label class="modal-label">Vigencia Especialidad</label>
+          <input type="text" [(ngModel)]="profSeleccionado.vigenciaEspecialidad" placeholder="Opcional (ej: 2030-11-29)" class="form-control">
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-action btn-cancel" (click)="cerrarModalProf()">Cancelar</button>
+        <button type="button" class="btn-action btn-save" (click)="guardarProfesional()" [disabled]="guardandoProf">
+          {{ guardandoProf ? 'Guardando...' : (modoEdicionProf ? 'Actualizar Profesional' : 'Agregar Profesional') }}
         </button>
       </div>
     </div>

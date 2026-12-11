@@ -77,7 +77,7 @@ export class ArancelamientoPageComponent implements OnInit {
   tipoDocFiltroHistorial: string = '';
 
   // Vista activa
-  vistaActual: 'inicio' | 'facturador' | 'nomenclador' = 'inicio';
+  vistaActual: 'inicio' | 'facturador' | 'nomenclador' | 'profesionales' = 'inicio';
 
   // Informes de prácticas más solicitadas
   prestacionesMasSolicitadas: any[] = [];
@@ -99,7 +99,7 @@ export class ArancelamientoPageComponent implements OnInit {
   mostrarModalPrestacion: boolean = false;
   modoEdicionPrestacion: boolean = false;
   guardandoPrestacion: boolean = false;
-  prestacionSeleccionada: PrestacionItem = {
+    prestacionSeleccionada: PrestacionItem = {
     item: 1,
     codigo: '',
     descripcion: '',
@@ -107,6 +107,22 @@ export class ArancelamientoPageComponent implements OnInit {
     gastos: 0,
     medicacion: 0,
     total: 0,
+    activo: true
+  };
+
+  // Gestión de profesionales
+  filtroGestionProf: string = '';
+  mostrarModalProf: boolean = false;
+  modoEdicionProf: boolean = false;
+  guardandoProf: boolean = false;
+  profSeleccionado: ProfesionalStaff = {
+    matricula: '',
+    nombre: '',
+    especialidad: '',
+    subespecialidad: '',
+    dedicacion: '',
+    tipoAtencion: '',
+    vigenciaEspecialidad: '',
     activo: true
   };
 
@@ -124,7 +140,7 @@ export class ArancelamientoPageComponent implements OnInit {
 
     this.route.queryParams.subscribe((params) => {
       const vista = params['vista'];
-      if (vista === 'facturador' || vista === 'nomenclador' || vista === 'inicio') {
+      if (vista === 'facturador' || vista === 'nomenclador' || vista === 'profesionales' || vista === 'inicio') {
         this.vistaActual = vista;
       }
     });
@@ -684,11 +700,14 @@ export class ArancelamientoPageComponent implements OnInit {
   }
 
   // Cambio de vista
-  cambiarVista(vista: 'inicio' | 'facturador' | 'nomenclador'): void {
+  cambiarVista(vista: 'inicio' | 'facturador' | 'nomenclador' | 'profesionales'): void {
     this.vistaActual = vista;
     if (vista === 'nomenclador') {
       this.paginaGestion = 1;
       this.cargarNomenclador();
+    }
+    if (vista === 'profesionales') {
+      this.cargarProfesionales();
     }
     if (vista === 'inicio') {
       this.cargarPrestacionesMasSolicitadas();
@@ -929,6 +948,125 @@ export class ArancelamientoPageComponent implements OnInit {
         error: (err) => {
           console.error(err);
           this.toastr.error('Error al eliminar práctica');
+        }
+      });
+    }
+  }
+
+  // Gestión de Profesionales (Staff y Matrículas)
+  get profesionalesGestionFiltrados(): ProfesionalStaff[] {
+    const q = (this.filtroGestionProf || '').toLowerCase().trim();
+    if (!q) return this.profesionalesStaff;
+    return this.profesionalesStaff.filter((p) =>
+      `${p.matricula || ''}`.toLowerCase().includes(q) ||
+      (p.nombre && p.nombre.toLowerCase().includes(q)) ||
+      (p.especialidad && p.especialidad.toLowerCase().includes(q)) ||
+      (p.subespecialidad && p.subespecialidad.toLowerCase().includes(q))
+    );
+  }
+
+  abrirModalNuevoProf(): void {
+    this.modoEdicionProf = false;
+    this.profSeleccionado = {
+      matricula: '',
+      nombre: '',
+      especialidad: '',
+      subespecialidad: '',
+      dedicacion: '',
+      tipoAtencion: '',
+      vigenciaEspecialidad: '',
+      activo: true
+    };
+    this.mostrarModalProf = true;
+  }
+
+  abrirModalEditarProf(prof: ProfesionalStaff): void {
+    this.modoEdicionProf = true;
+    this.profSeleccionado = {
+      _id: prof._id,
+      matricula: `${prof.matricula || ''}`,
+      nombre: prof.nombre || '',
+      especialidad: prof.especialidad || '',
+      subespecialidad: prof.subespecialidad || '',
+      dedicacion: prof.dedicacion || '',
+      tipoAtencion: prof.tipoAtencion || '',
+      vigenciaEspecialidad: prof.vigenciaEspecialidad || '',
+      activo: true
+    };
+    this.mostrarModalProf = true;
+  }
+
+  cerrarModalProf(): void {
+    this.mostrarModalProf = false;
+  }
+
+  guardarProfesional(): void {
+    const mat = `${this.profSeleccionado.matricula ?? ''}`.trim();
+    const nom = (this.profSeleccionado.nombre || '').trim();
+    const esp = (this.profSeleccionado.especialidad || '').trim();
+
+    if (!mat || !nom || !esp) {
+      this.toastr.warning('Matrícula, nombre completo y especialidad son obligatorios');
+      return;
+    }
+
+    const payload: Partial<ProfesionalStaff> = {
+      matricula: mat,
+      nombre: nom,
+      especialidad: esp,
+      subespecialidad: (this.profSeleccionado.subespecialidad || '').trim(),
+      dedicacion: (this.profSeleccionado.dedicacion || '').trim(),
+      tipoAtencion: (this.profSeleccionado.tipoAtencion || '').trim(),
+      vigenciaEspecialidad: (this.profSeleccionado.vigenciaEspecialidad || '').trim(),
+      activo: true
+    };
+
+    this.guardandoProf = true;
+    if (this.modoEdicionProf && this.profSeleccionado._id) {
+      this._arancelamientoService.actualizarProfesional(this.profSeleccionado._id, payload).subscribe({
+        next: () => {
+          this.guardandoProf = false;
+          this.toastr.success('Profesional actualizado con éxito');
+          this.cerrarModalProf();
+          this.cargarProfesionales();
+        },
+        error: (err) => {
+          this.guardandoProf = false;
+          console.error(err);
+          this.toastr.error(err?.error?.msg || 'Error al actualizar profesional');
+        }
+      });
+    } else {
+      this._arancelamientoService.crearProfesional(payload).subscribe({
+        next: () => {
+          this.guardandoProf = false;
+          this.toastr.success('Profesional agregado al padrón');
+          this.cerrarModalProf();
+          this.cargarProfesionales();
+        },
+        error: (err) => {
+          this.guardandoProf = false;
+          console.error(err);
+          this.toastr.error(err?.error?.msg || 'Error al agregar profesional');
+        }
+      });
+    }
+  }
+
+  eliminarProfesional(prof: ProfesionalStaff): void {
+    if (!prof._id) {
+      this.toastr.warning('Recargue la vista desde el servidor para obtener el ID del profesional');
+      return;
+    }
+    if (confirm(`¿Está seguro de eliminar a "${prof.nombre}" (Mat. ${prof.matricula}) del padrón?`)) {
+      this._arancelamientoService.eliminarProfesional(prof._id).subscribe({
+        next: () => {
+          this.toastr.success('Profesional eliminado de la base de datos');
+          this.cargarProfesionales();
+        },
+        error: (err) => {
+          console.error(err);
+          this.toastr.error('Error al eliminar profesional');
         }
       });
     }
