@@ -11,6 +11,7 @@ export interface PrestacionItem {
 }
 
 export interface ProfesionalStaff {
+  _id?: string;
   nombre: string;
   especialidad: string;
   subespecialidad?: string;
@@ -18,6 +19,14 @@ export interface ProfesionalStaff {
   dedicacion?: string;
   tipoAtencion?: string;
   vigenciaEspecialidad?: string;
+  activo?: boolean;
+}
+
+export interface ObraSocialArancel {
+  _id?: string;
+  nombre: string;
+  observacion: string;
+  activo?: boolean;
 }
 
 export interface TipoPacienteArancel {

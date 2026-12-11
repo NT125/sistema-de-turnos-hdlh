@@ -1,5 +1,7 @@
 const Prestacion = require('../models/Prestacion');
 const ComprobanteArancelamiento = require('../models/ComprobanteArancelamiento');
+const Profesional = require('../models/Profesional');
+const ObraSocialArancel = require('../models/ObraSocialArancel');
 const Paciente = require('../models/Paciente');
 const path = require('path');
 const fs = require('fs');
@@ -10,22 +12,32 @@ const { queryTieneRol } = require('../utils/roles');
 // Extraer usuario del token si está presente (no bloqueante)
 exports.extractUserIfPresent = extractUserIfPresent;
 
-let profesionalesCache = null;
-const cargarProfesionalesStaff = () => {
-    if (profesionalesCache) return profesionalesCache;
-    const staffPath = path.join(__dirname, '../data/profesionales.json');
-    if (!fs.existsSync(staffPath)) {
-        return [];
+// Helper compartido para consultar una colección y hacer auto-seed si está vacía
+const findOrAutoSeed = async (Model, jsonFilename, sortOpt = { _id: 1 }) => {
+    let docs = await Model.find({ activo: true }).sort(sortOpt).lean();
+    if (!docs || docs.length === 0) {
+        const totalEnColeccion = await Model.countDocuments();
+        if (totalEnColeccion === 0) {
+            try {
+                const seedPath = path.join(__dirname, '../data', jsonFilename);
+                if (fs.existsSync(seedPath)) {
+                    const rawData = fs.readFileSync(seedPath, 'utf8');
+                    const items = JSON.parse(rawData);
+                    await Model.insertMany(items);
+                    docs = await Model.find({ activo: true }).sort(sortOpt).lean();
+                }
+            } catch (seedErr) {
+                console.error(`Error al hacer auto-seed de ${jsonFilename}:`, seedErr);
+            }
+        }
     }
-    const rawData = fs.readFileSync(staffPath, 'utf8');
-    profesionalesCache = JSON.parse(rawData);
-    return profesionalesCache;
+    return docs;
 };
 
-// Obtener listado completo del staff de profesionales
+// Obtener listado completo del staff de profesionales (desde MongoDB)
 exports.obtenerProfesionales = async (req, res) => {
     try {
-        const profesionales = cargarProfesionalesStaff();
+        const profesionales = await findOrAutoSeed(Profesional, 'profesionales.json', { nombre: 1 });
         res.json(profesionales);
     } catch (error) {
         console.error('Error al obtener profesionales:', error);
@@ -33,17 +45,20 @@ exports.obtenerProfesionales = async (req, res) => {
     }
 };
 
-// Buscar un profesional por número de matrícula
+// Buscar un profesional por número de matrícula (en MongoDB)
 exports.buscarProfesionalPorMatricula = async (req, res) => {
     try {
         const matParam = req.params.matricula ? req.params.matricula.toString().trim() : '';
         if (!matParam) {
             return res.status(400).json({ msg: 'Debe ingresar una matrícula' });
         }
-        const profesionales = cargarProfesionalesStaff();
-        const encontrado = profesionales.find(
-            (p) => `${p.matricula}`.trim().toLowerCase() === matParam.toLowerCase()
-        );
+        await findOrAutoSeed(Profesional, 'profesionales.json', { nombre: 1 });
+        const escaped = matParam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const encontrado = await Profesional.findOne({
+            activo: true,
+            matricula: { $regex: `^${escaped}$`, $options: 'i' }
+        }).lean();
+
         if (!encontrado) {
             return res.status(404).json({ msg: 'No se encontró un profesional con esa matrícula' });
         }
@@ -54,25 +69,120 @@ exports.buscarProfesionalPorMatricula = async (req, res) => {
     }
 };
 
+// Crear profesional en colección profesionales
+exports.crearProfesional = async (req, res) => {
+    try {
+        const { matricula, nombre, especialidad, subespecialidad, dedicacion, tipoAtencion, vigenciaEspecialidad } = req.body;
+        if (!matricula || !nombre || !especialidad) {
+            return res.status(400).json({ msg: 'Matrícula, nombre y especialidad son obligatorios' });
+        }
+        const nuevo = new Profesional({
+            matricula: `${matricula}`.trim(),
+            nombre: `${nombre}`.trim(),
+            especialidad: `${especialidad}`.trim(),
+            subespecialidad: (subespecialidad || '').trim(),
+            dedicacion: (dedicacion || '').trim(),
+            tipoAtencion: (tipoAtencion || '').trim(),
+            vigenciaEspecialidad: (vigenciaEspecialidad || '').trim(),
+            activo: true
+        });
+        await nuevo.save();
+        res.status(201).json({ msg: 'Profesional agregado exitosamente', profesional: nuevo });
+    } catch (error) {
+        console.error('Error al crear profesional:', error);
+        if (error.code === 11000) {
+            return res.status(400).json({ msg: 'Ya existe un profesional con esa matrícula' });
+        }
+        res.status(500).json({ msg: 'Error al crear profesional' });
+    }
+};
+
+// Actualizar profesional
+exports.actualizarProfesional = async (req, res) => {
+    try {
+        const profesional = await Profesional.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        if (!profesional) return res.status(404).json({ msg: 'Profesional no encontrado' });
+        res.json({ msg: 'Profesional actualizado con éxito', profesional });
+    } catch (error) {
+        console.error('Error al actualizar profesional:', error);
+        res.status(500).json({ msg: 'Error al actualizar profesional' });
+    }
+};
+
+// Eliminar profesional
+exports.eliminarProfesional = async (req, res) => {
+    try {
+        const profesional = await Profesional.findByIdAndDelete(req.params.id);
+        if (!profesional) return res.status(404).json({ msg: 'Profesional no encontrado' });
+        res.json({ msg: 'Profesional eliminado de la base de datos' });
+    } catch (error) {
+        console.error('Error al eliminar profesional:', error);
+        res.status(500).json({ msg: 'Error al eliminar profesional' });
+    }
+};
+
+// Obtener listado de Obras Sociales de Arancelamiento y sus observaciones (desde MongoDB)
+exports.obtenerObrasSocialesArancel = async (req, res) => {
+    try {
+        const obras = await findOrAutoSeed(ObraSocialArancel, 'obrasSocialesArancel.json', { nombre: 1 });
+        res.json(obras);
+    } catch (error) {
+        console.error('Error al obtener obras sociales de arancelamiento:', error);
+        res.status(500).json({ msg: 'Hubo un error al obtener las obras sociales' });
+    }
+};
+
+// Crear obra social de arancelamiento
+exports.crearObraSocialArancel = async (req, res) => {
+    try {
+        const { nombre, observacion } = req.body;
+        if (!nombre || !nombre.trim()) {
+            return res.status(400).json({ msg: 'El nombre de la obra social es obligatorio' });
+        }
+        const nueva = new ObraSocialArancel({
+            nombre: nombre.trim(),
+            observacion: (observacion || '').trim(),
+            activo: true
+        });
+        await nueva.save();
+        res.status(201).json({ msg: 'Obra social agregada exitosamente', obraSocial: nueva });
+    } catch (error) {
+        console.error('Error al crear obra social de arancelamiento:', error);
+        if (error.code === 11000) {
+            return res.status(400).json({ msg: 'Ya existe una obra social con ese nombre' });
+        }
+        res.status(500).json({ msg: 'Error al crear obra social' });
+    }
+};
+
+// Actualizar obra social de arancelamiento
+exports.actualizarObraSocialArancel = async (req, res) => {
+    try {
+        const obraSocial = await ObraSocialArancel.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        if (!obraSocial) return res.status(404).json({ msg: 'Obra social no encontrada' });
+        res.json({ msg: 'Obra social actualizada con éxito', obraSocial });
+    } catch (error) {
+        console.error('Error al actualizar obra social:', error);
+        res.status(500).json({ msg: 'Error al actualizar obra social' });
+    }
+};
+
+// Eliminar obra social de arancelamiento
+exports.eliminarObraSocialArancel = async (req, res) => {
+    try {
+        const obraSocial = await ObraSocialArancel.findByIdAndDelete(req.params.id);
+        if (!obraSocial) return res.status(404).json({ msg: 'Obra social no encontrada' });
+        res.json({ msg: 'Obra social eliminada de la base de datos' });
+    } catch (error) {
+        console.error('Error al eliminar obra social:', error);
+        res.status(500).json({ msg: 'Error al eliminar obra social' });
+    }
+};
+
 // Obtener prestaciones del nomenclador (si está vacía la BD, hace auto-seed desde nomenclador.json)
 exports.obtenerNomenclador = async (req, res) => {
     try {
-        let prestaciones = await Prestacion.find({ activo: true }).sort({ item: 1 }).lean();
-
-        if (!prestaciones || prestaciones.length === 0) {
-            try {
-                const seedPath = path.join(__dirname, '../data/nomenclador.json');
-                if (fs.existsSync(seedPath)) {
-                    const rawData = fs.readFileSync(seedPath, 'utf8');
-                    const items = JSON.parse(rawData);
-                    await Prestacion.insertMany(items);
-                    prestaciones = await Prestacion.find({ activo: true }).sort({ item: 1 }).lean();
-                }
-            } catch (seedErr) {
-                console.error('Error al hacer seed del nomenclador:', seedErr);
-            }
-        }
-
+        const prestaciones = await findOrAutoSeed(Prestacion, 'nomenclador.json', { item: 1 });
         res.json(prestaciones);
     } catch (error) {
         console.error('Error al obtener nomenclador:', error);

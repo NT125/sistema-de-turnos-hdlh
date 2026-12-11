@@ -310,14 +310,25 @@
             class="form-control">
         </div>
 
+        <datalist id="listaObrasSocialesArancel">
+          <option *ngFor="let os of obrasSocialesArancel" [value]="os.nombre">
+            {{ os.observacion }}
+          </option>
+        </datalist>
+
         <div class="form-group col-ref">
-          <label for="inputReferencia">Empresa / ART / Nacionalidad:</label>
+          <label for="inputReferencia">Obra Social / Empresa / ART:</label>
           <input
             id="inputReferencia"
             type="text"
             [(ngModel)]="referencia"
-            placeholder="Opcional (ej: Empresa, ART, País)"
+            (ngModelChange)="onReferenciaChange($event)"
+            list="listaObrasSocialesArancel"
+            placeholder="Opcional (ej: OSDE, PAMI, ART, País)"
             class="form-control">
+          <small class="os-obs-hint no-print" *ngIf="observacionObraSocial">
+            ℹ️ {{ observacionObraSocial }}
+          </small>
         </div>
 
         <div class="form-group col-tipo">

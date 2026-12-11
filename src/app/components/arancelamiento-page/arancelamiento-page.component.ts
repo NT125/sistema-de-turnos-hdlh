@@ -11,11 +11,13 @@ import {
   calcularTotalesArancelamiento,
   ComprobanteArancelamiento,
   ItemCobroArancelamiento,
+  ObraSocialArancel,
   PrestacionItem,
   ProfesionalStaff,
   TotalesArancelamientoResumen
 } from '../../models/arancelamiento';
 import { PROFESIONALES_STAFF_DATA } from '../../data/profesionales.data';
+import { OBRAS_SOCIALES_ARANCEL_DATA } from '../../data/obrasSocialesArancel.data';
 
 @Component({
   selector: 'app-arancelamiento-page',
@@ -40,8 +42,10 @@ export class ArancelamientoPageComponent implements OnInit {
   observaciones: string = '';
   numeroComprobanteActual: string = '';
 
-  // Staff de profesionales
+  // Staff de profesionales y obras sociales
   profesionalesStaff: ProfesionalStaff[] = PROFESIONALES_STAFF_DATA;
+  obrasSocialesArancel: ObraSocialArancel[] = OBRAS_SOCIALES_ARANCEL_DATA;
+  observacionObraSocial: string = '';
 
   // Opciones de arancelamiento
   tiposPaciente = ARANCEL_TIPOS_DATA;
@@ -128,6 +132,7 @@ export class ArancelamientoPageComponent implements OnInit {
     this.actualizarPorcentajeTipoPaciente();
     this.cargarNomenclador();
     this.cargarProfesionales();
+    this.cargarObrasSocialesArancel();
     this.cargarPrestacionesMasSolicitadas();
     this.agregarItem();
   }
@@ -143,6 +148,31 @@ export class ArancelamientoPageComponent implements OnInit {
         this.profesionalesStaff = PROFESIONALES_STAFF_DATA;
       }
     });
+  }
+
+  cargarObrasSocialesArancel(): void {
+    this._arancelamientoService.getObrasSocialesArancel().subscribe({
+      next: (data) => {
+        if (data && data.length > 0) {
+          this.obrasSocialesArancel = data;
+        }
+      },
+      error: () => {
+        this.obrasSocialesArancel = OBRAS_SOCIALES_ARANCEL_DATA;
+      }
+    });
+  }
+
+  onReferenciaChange(valor: string): void {
+    const q = (valor || '').toString().trim().toLowerCase();
+    if (!q) {
+      this.observacionObraSocial = '';
+      return;
+    }
+    const os = this.obrasSocialesArancel.find(
+      (o) => o.nombre.trim().toLowerCase() === q
+    );
+    this.observacionObraSocial = os ? os.observacion : '';
   }
 
   private formatearEspecialidadProf(prof: ProfesionalStaff): string {
@@ -563,6 +593,7 @@ export class ArancelamientoPageComponent implements OnInit {
     this.paciente = '';
     this.dni = '';
     this.referencia = '';
+    this.observacionObraSocial = '';
     this.profesionalMatricula = '';
     this.profesionalNombre = '';
     this.profesionalEspecialidad = '';
@@ -604,6 +635,7 @@ export class ArancelamientoPageComponent implements OnInit {
     this.paciente = c.paciente;
     this.dni = `${c.dni}`;
     this.referencia = c.referencia || '';
+    this.onReferenciaChange(this.referencia);
     this.profesionalMatricula = c.profesionalMatricula || '';
     this.profesionalNombre = c.profesionalNombre || '';
     this.profesionalEspecialidad = c.profesionalEspecialidad || '';

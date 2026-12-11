@@ -3,8 +3,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { baseUrl } from '../../environments/environment';
-import { ComprobanteArancelamiento, PrestacionItem, ProfesionalStaff } from '../models/arancelamiento';
+import { ComprobanteArancelamiento, ObraSocialArancel, PrestacionItem, ProfesionalStaff } from '../models/arancelamiento';
 import { PROFESIONALES_STAFF_DATA } from '../data/profesionales.data';
+import { OBRAS_SOCIALES_ARANCEL_DATA } from '../data/obrasSocialesArancel.data';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +32,13 @@ export class ArancelamientoService {
     return this.http.get<ProfesionalStaff[]>(`${this.url}/profesionales`, this.createHeader())
       .pipe(
         catchError(() => of(PROFESIONALES_STAFF_DATA))
+      );
+  }
+
+  getObrasSocialesArancel(): Observable<ObraSocialArancel[]> {
+    return this.http.get<ObraSocialArancel[]>(`${this.url}/obras-sociales`, this.createHeader())
+      .pipe(
+        catchError(() => of(OBRAS_SOCIALES_ARANCEL_DATA))
       );
   }
 
