@@ -58,8 +58,8 @@
     padding: 1rem 2.5rem;
     font-size: 1.1rem;
     font-weight: bold;
-    color: var(--azul, #004b87);
-    background-color: white;
+    color: var(--heading-color);
+    background-color: var(--bg-surface);
     border-radius: 50px;
     text-decoration: none;
     text-transform: uppercase;
@@ -101,7 +101,7 @@
 /* Services Section */
 .services-section {
     padding: 6rem 2rem;
-    background-color: #f8f9fa;
+    background-color: var(--bg-surface-2);
 }
 
 .services-header {
@@ -112,7 +112,7 @@
 
 .services-header h2 {
     font-size: 2.5rem;
-    color: var(--azul, #004b87);
+    color: var(--heading-color);
     margin-bottom: 1.5rem;
     font-weight: 700;
 }
@@ -126,7 +126,7 @@
 
 .services-description {
     font-size: 1.1rem;
-    color: #666;
+    color: var(--text-secondary);
     line-height: 1.6;
 }
 

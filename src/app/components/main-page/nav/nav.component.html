@@ -19,6 +19,7 @@
                         title="Volver a panel de gestión">
                     ⚙️ Modo {{ panel.rol | uppercase }}
                 </button>
+                <app-theme-toggle/>
                 <button *ngIf="_loginService.userLoggedIn()" class="nav-item logout-button" routerLink="/login" (click)="logout()">Cerrar Sesión</button>
             </div>
         </div>
@@ -40,6 +41,7 @@
                     title="Volver a panel de gestión">
                 ⚙️ Modo {{ panel.rol | uppercase }}
             </button>
+            <app-theme-toggle/>
             <button *ngIf="_loginService.userLoggedIn()" class="nav-item logout-button" routerLink="/login" (click)="logout()">Cerrar Sesión</button>
         </div>
     </div>

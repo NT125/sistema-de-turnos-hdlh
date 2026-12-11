@@ -79,13 +79,13 @@
 }
 
 .switch-modulo-button {
-    background-color: #f1f5f9 !important;
-    color: var(--azul, #0056b3) !important;
+    background-color: var(--bg-surface-3) !important;
+    color: var(--heading-color) !important;
     font-size: 13px !important;
     font-weight: 700;
     border-radius: 20px;
     padding: 0.5rem 0.85rem !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid var(--border-strong) !important;
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap !important;
@@ -93,7 +93,7 @@
 }
 
 .switch-modulo-button:hover {
-    background-color: #e2e8f0 !important;
+    background-color: var(--bg-surface-hover) !important;
     transform: translateY(-1px);
 }
 

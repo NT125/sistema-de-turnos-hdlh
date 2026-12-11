@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterModule, RouterOutlet } from '@angular/router';
 import { NavComponent } from './components/main-page/nav/nav.component';
 import { FooterComponent } from './components/main-page/footer/footer.component';
+import { ThemeService } from './services/theme.service';
 import { BodyComponent } from './components/main-page/body/body.component';
 import { EsepcialidadesPageComponent } from "./components/esepcialidades-page/esepcialidades-page.component";
 import { AdminPageComponent } from './components/admin-page/admin-page.component';
@@ -27,4 +28,5 @@ import { MisTurnosComponent } from './components/mis-turnos/mis-turnos.component
 })
 export class AppComponent {
   title = 'prototipo-turnos-web';
+  constructor(private _themeService: ThemeService) {}
 }

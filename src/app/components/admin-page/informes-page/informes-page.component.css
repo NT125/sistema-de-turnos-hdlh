@@ -3,13 +3,13 @@
 }
 
 h2 {
-  color: var(--azul);
+  color: var(--heading-color);
   margin-bottom: 2rem;
   font-size: 2rem;
 }
 
 .sub-title {
-  color: var(--azul);
+  color: var(--heading-color);
   margin-top: 3rem;
   margin-bottom: 1.5rem;
 }
@@ -21,10 +21,11 @@ h2 {
 }
 
 .stat-card {
-  background: white;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -39,14 +40,14 @@ h2 {
 .stat-card .info h3 {
   margin: 0;
   font-size: 1rem;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .stat-card .info p {
   margin: 0;
   font-size: 1.8rem;
   font-weight: bold;
-  color: var(--azul);
+  color: var(--heading-color);
 }
 
 .error-card {
@@ -63,10 +64,11 @@ h2 {
 }
 
 .especialidad-card {
-  background: white;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-sm);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -74,14 +76,14 @@ h2 {
 
 .especialidad-card h4 {
   margin: 0;
-  color: var(--azul);
+  color: var(--heading-color);
 }
 
 .especialidad-card p {
   margin: 0;
   font-weight: bold;
-  color: var(--celeste);
-  background: #f0f7ff;
+  color: var(--accent-text);
+  background: var(--badge-bg);
   padding: 5px 10px;
   border-radius: 20px;
 }
@@ -94,10 +96,11 @@ h2 {
 }
 
 .report-section {
-  background: white;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-sm);
   overflow-x: auto;
 }
 
@@ -115,12 +118,12 @@ h2 {
 .table th, .table td {
   padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-subtle);
   width: auto !important;
 }
 
 .table th {
-  color: var(--azul);
+  color: var(--heading-color);
 }
 
 .badge {
@@ -154,7 +157,7 @@ h2 {
   text-align: center;
   padding: 3rem;
   font-size: 1.2rem;
-  color: #666;
+  color: var(--text-muted);
 }
 
 /* ======================================================== */
@@ -162,13 +165,14 @@ h2 {
 /* ======================================================== */
 
 .med-report-card {
-  background: white;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 2rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   grid-column: 1 / -1;
   margin-top: 2rem;
-  border-top: 4px solid var(--azul);
+  border-top: 4px solid var(--accent-text);
 }
 
 .med-report-header {
@@ -183,7 +187,7 @@ h2 {
 .med-report-title-group h3 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--azul);
+  color: var(--heading-color);
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -192,7 +196,7 @@ h2 {
 
 .med-report-title-group p {
   margin: 0.3rem 0 0 0;
-  color: #6c757d;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
@@ -204,14 +208,14 @@ h2 {
 }
 
 .med-metric-chip {
-  background: #f8fafd;
-  border: 1px solid #e1e8f2;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 1.1rem 1.3rem;
   display: flex;
   align-items: center;
   gap: 1.1rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 .med-metric-icon {
@@ -222,15 +226,15 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e9f2ff;
+  background: var(--badge-bg);
   border-radius: 12px;
-  color: var(--azul);
+  color: var(--heading-color);
 }
 
 .med-metric-info span {
   display: block;
   font-size: 0.82rem;
-  color: #6c757d;
+  color: var(--text-muted);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -238,14 +242,14 @@ h2 {
 
 .med-metric-info strong {
   font-size: 1.45rem;
-  color: var(--azul);
+  color: var(--heading-color);
   font-weight: 800;
 }
 
 .med-table-wrapper {
   overflow-x: auto;
   border-radius: 10px;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--border-subtle);
 }
 
 .med-table {
@@ -255,12 +259,12 @@ h2 {
 }
 
 .med-table th {
-  background-color: #f1f5fa;
-  color: var(--azul);
+  background-color: var(--bg-surface-2);
+  color: var(--heading-color);
   font-weight: 700;
   font-size: 0.88rem;
   padding: 1rem 1.1rem;
-  border-bottom: 2px solid #dee2e6;
+  border-bottom: 2px solid var(--border-strong);
   text-transform: uppercase;
   letter-spacing: 0.4px;
   width: auto !important;
@@ -268,14 +272,14 @@ h2 {
 
 .med-table td {
   padding: 0.9rem 1.1rem;
-  border-bottom: 1px solid #edf1f7;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
   font-size: 0.95rem;
   width: auto !important;
 }
 
 .med-table tr:hover td {
-  background-color: #f8fafd;
+  background-color: var(--bg-surface-hover);
 }
 
 .rank-badge {
@@ -285,8 +289,8 @@ h2 {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #eef2f7;
-  color: #495057;
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
   font-weight: 800;
   font-size: 0.9rem;
 }

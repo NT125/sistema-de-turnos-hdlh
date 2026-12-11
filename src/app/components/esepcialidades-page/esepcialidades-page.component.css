@@ -38,8 +38,9 @@ span{
     padding: 2rem;    
     max-width: 1200px;
 
-    background-color: #fff;
-    box-shadow: 0 0 20px 5px #0462;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
 }
 
 .especialidades{
@@ -48,7 +49,7 @@ span{
     overflow-y: scroll;
     max-height: 500px;
 
-    border: solid 1px var(--gris);
+    border: solid 1px var(--border-strong);
     border-radius: 15px;
 
 }

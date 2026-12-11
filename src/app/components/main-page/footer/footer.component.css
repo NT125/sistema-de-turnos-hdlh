@@ -7,7 +7,8 @@ footer{
     gap: 3rem;
     align-items: center;
     
-    background-color: var(--azul);
+    background-color: var(--bg-footer);
+    border-top: 1px solid var(--border-subtle);
     
     text-align: center;
 }

@@ -29,7 +29,7 @@ label {
     max-height: 250px;
     overflow-y: scroll;
 
-    border: solid 1px var(--gris);
+    border: solid 1px var(--border-strong);
     border-radius: 10px;
 }
 
@@ -151,8 +151,9 @@ textarea{
     height: 8rem;        /* más alto */
 
     border-radius: 0.5rem; /* esquinas redondeadas */
-    background-color: #f9f9f9;
-    border: 1px solid #cccccc;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
 
     font-size: 1rem;      /* texto más grande */
     font-family: Arial, sans-serif;

@@ -10,27 +10,27 @@
             <span>Visualice sus datos. Para modificar datos sensibles, contacte con administración.</span>
         </div>
 
-    <div class="card" style="width: 100%; max-width: 600px; padding: 2rem; border-radius: 10px; background-color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <div class="card" style="width: 100%; max-width: 600px; padding: 2rem; border-radius: 10px; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm);">
         <form [formGroup]="perfilForm" (ngSubmit)="actualizarEmail()">
             
             <div class="mb-3" style="margin-bottom: 1.5rem;">
-                <label style="font-weight: bold; color: var(--azul); display: block; margin-bottom: 0.5rem;">DNI</label>
-                <input type="text" formControlName="dni" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--gris); background-color: #e9ecef;">
+                <label style="font-weight: bold; color: var(--heading-color); display: block; margin-bottom: 0.5rem;">DNI</label>
+                <input type="text" formControlName="dni" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--border-strong); background-color: var(--bg-input-disabled); color: var(--text-muted);">
             </div>
 
             <div class="mb-3" style="margin-bottom: 1.5rem;">
-                <label style="font-weight: bold; color: var(--azul); display: block; margin-bottom: 0.5rem;">Nombre Completo</label>
-                <input type="text" formControlName="nombre" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--gris); background-color: #e9ecef;">
+                <label style="font-weight: bold; color: var(--heading-color); display: block; margin-bottom: 0.5rem;">Nombre Completo</label>
+                <input type="text" formControlName="nombre" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--border-strong); background-color: var(--bg-input-disabled); color: var(--text-muted);">
             </div>
 
             <div class="mb-3" style="margin-bottom: 1.5rem;">
-                <label style="font-weight: bold; color: var(--azul); display: block; margin-bottom: 0.5rem;">Teléfono</label>
-                <input type="text" formControlName="telefono" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--gris); background-color: #e9ecef;">
+                <label style="font-weight: bold; color: var(--heading-color); display: block; margin-bottom: 0.5rem;">Teléfono</label>
+                <input type="text" formControlName="telefono" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--border-strong); background-color: var(--bg-input-disabled); color: var(--text-muted);">
             </div>
 
             <div class="mb-3" style="margin-bottom: 1.5rem;">
-                <label style="font-weight: bold; color: var(--azul); display: block; margin-bottom: 0.5rem;">Correo Electrónico (Editable)</label>
-                <input type="email" formControlName="email" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--gris);">
+                <label style="font-weight: bold; color: var(--heading-color); display: block; margin-bottom: 0.5rem;">Correo Electrónico (Editable)</label>
+                <input type="email" formControlName="email" style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--border-strong);">
                 <div class="text-danger" *ngIf="perfilForm.get('email')?.hasError('required') && perfilForm.get('email')?.touched" style="color: var(--rojo); margin-top: 0.5rem; font-size: 0.9rem;">
                     El correo es requerido.
                 </div>

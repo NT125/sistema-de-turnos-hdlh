@@ -6,10 +6,11 @@ import {Paciente} from '../../models/paciente'
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
 import { LoginService } from '../../services/login.service';
+import { ThemeToggleComponent } from '../ui/theme-toggle/theme-toggle.component';
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [RouterLink,ReactiveFormsModule,CommonModule],
+  imports: [RouterLink, ReactiveFormsModule, CommonModule, ThemeToggleComponent],
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.css'
 })

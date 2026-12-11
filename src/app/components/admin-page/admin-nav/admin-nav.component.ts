@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { LoginService, PanelModuloLink } from '../../../services/login.service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { ThemeToggleComponent } from '../../ui/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-admin-nav',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './admin-nav.component.html',
   styleUrl: './admin-nav.component.css'
 })

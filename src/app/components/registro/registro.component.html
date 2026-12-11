@@ -1,5 +1,8 @@
-<button class="option-pill-access red-button-access return" [routerLink]="_loginService.hasRole('admin')? '/admin':'/'">
-    < Volver al inicio</button>
+<div class="auth-topbar">
+    <button class="option-pill-access red-button-access return" [routerLink]="_loginService.hasRole('admin')? '/admin':'/'">
+        < Volver al inicio</button>
+    <app-theme-toggle variant="surface"/>
+</div>
 
         <div class="login-page">
             

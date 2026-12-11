@@ -4,23 +4,24 @@
   margin: 0 auto;
 }
 .card {
-  background: white;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 .card-header {
-  background: var(--azul);
+  background: var(--bg-nav);
   color: white;
   padding: 1.5rem;
 }
-.card-header h2 { margin: 0; }
+.card-header h2 { margin: 0; color: #fff; }
 .card-body { padding: 2rem; }
-.form-label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+.form-label { display: block; margin-bottom: 0.5rem; font-weight: bold; color: var(--heading-color); }
 .form-control {
   width: 100%;
   padding: 0.8rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-strong);
   border-radius: 5px;
   margin-bottom: 0.5rem;
 }

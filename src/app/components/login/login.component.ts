@@ -7,10 +7,11 @@ import { Paciente } from '../../models/paciente';
 import { Toast, ToastrService } from 'ngx-toastr';
 import { LoginService } from '../../services/login.service';
 import { CommonModule } from '@angular/common';
+import { ThemeToggleComponent } from '../ui/theme-toggle/theme-toggle.component';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterLink,ReactiveFormsModule, CommonModule],
+  imports: [RouterLink, ReactiveFormsModule, CommonModule, ThemeToggleComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })

@@ -1,6 +1,6 @@
 .roles-adicionales-box {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 1rem 1.2rem;
   margin-bottom: 1.5rem;
@@ -17,7 +17,7 @@
 
 .roles-adicionales-title {
   font-weight: 700;
-  color: var(--azul);
+  color: var(--heading-color);
   font-size: 15px;
 }
 
@@ -33,7 +33,7 @@
 .roles-adicionales-help {
   margin: 0 0 0.85rem 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .roles-checkbox-grid {
@@ -47,20 +47,20 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.6rem 0.8rem;
-  background: #fff;
-  border: 1.5px solid #cbd5e1;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
   border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text-primary);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .rol-checkbox-card.selected {
-  border-color: var(--azul);
-  background: #eff6ff;
-  color: var(--azul);
+  border-color: var(--accent-text);
+  background: var(--bg-surface-hover);
+  color: var(--heading-color);
 }
 
 .rol-checkbox-card.disabled {
@@ -78,8 +78,8 @@
 .rol-principal-tag {
   margin-left: auto;
   font-size: 11px;
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--bg-surface-3);
+  color: var(--text-secondary);
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
 }

@@ -42,7 +42,8 @@ button{
     margin: 0 0 2rem;
     max-height: 100%;
 
-    border: solid 1px var(--gris);
+    background-color: var(--bg-surface);
+    border: solid 1px var(--border-subtle);
     border-radius: 10px;
     white-space: pre-wrap;    /* respeta saltos de línea */
     word-wrap: break-word;    /* fuerza corte de palabra si es muy larga */
@@ -52,7 +53,7 @@ button{
 }
 
 .turno-card:hover{
-    box-shadow: 10px 10px 0 0 var(--gris);
+    box-shadow: 10px 10px 0 0 var(--border-strong);
 }
 
 .turno-titulo-text {

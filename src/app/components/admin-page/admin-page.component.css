@@ -24,16 +24,18 @@ h1{
     min-width: 250px;
     flex: 1 1 300px;
     max-width: 400px;
-    border: solid 1px var(--gris);
+    background-color: var(--bg-surface);
+    border: solid 1px var(--border-subtle);
     border-radius: 10px;
-    box-shadow: 0 0 10px 10px #fafafa;
+    box-shadow: var(--shadow-sm);
 }
 
 .menu-qr{
     padding: 1rem 0;
-    border: solid 1px var(--gris);
+    background-color: var(--bg-surface);
+    border: solid 1px var(--border-subtle);
     border-radius: 10px;
-    box-shadow: 0 0 10px 10px #fafafa;
+    box-shadow: var(--shadow-sm);
 }
 
 .menu-title{

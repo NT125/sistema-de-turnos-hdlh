@@ -3,7 +3,7 @@
 @import "../node_modules/ngx-toastr/toastr.css";
 
 :root {
-    --negro: #343434;
+    --negro: #1e293b;
     --gris: #d2d2de;
     --azul: #252C61;
     --celeste: #7ca5dc;
@@ -20,12 +20,71 @@
     --rojoC: #ffd8df;
         
     --azulO: #1b214b;
-    --grisO: #a0a1a7;
+    --grisO: #64748b;
     --celesteO: #4c63a9;
     --cianO: #046068;
     --verdeO: #109f51;
     --amarilloO: #fffccd;
     --rojoO: #411d1d;
+
+    /* Tokens de diseño Light / Dark refinados */
+    --bg-app: #f4f7fb;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f8fafc;
+    --bg-surface-3: #eef2f9;
+    --bg-surface-hover: #f1f5fd;
+    --bg-nav: #252C61;
+    --bg-footer: #252C61;
+    --bg-input: #ffffff;
+    --bg-input-disabled: #e9ecef;
+
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --heading-color: #252C61;
+    --accent-text: #4c63a9;
+    --success-text: #109f51;
+    --warning-text: #b45309;
+    --danger-text: #dc2626;
+
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+    --badge-bg: #eef2ff;
+    --badge-text: #252C61;
+}
+
+[data-theme="dark"] {
+    --negro: #e2e8f0;
+    --gris: #334155;
+    --grisO: #94a3b8;
+
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-surface-2: #172033;
+    --bg-surface-3: #1e293b;
+    --bg-surface-hover: #243247;
+    --bg-nav: #0f172a;
+    --bg-footer: #090e1a;
+    --bg-input: #0f172a;
+    --bg-input-disabled: #1e293b;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --heading-color: #93c5fd;
+    --accent-text: #7dd3fc;
+    --success-text: #34d399;
+    --warning-text: #fbbf24;
+    --danger-text: #f87171;
+
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.34);
+    --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.52);
+    --badge-bg: rgba(59, 130, 246, 0.16);
+    --badge-text: #93c5fd;
 }
 
 * {
@@ -41,6 +100,9 @@
 html, body {
     max-width: 100vw;
     overflow-x: hidden;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 a{
@@ -118,17 +180,22 @@ input, select{
     margin: .5rem 0 2rem;
 }
 
+input[type=text], input[type=number], input[type=password], input[type=email], input[type=date], select, textarea{
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+}
+
 input[type=text], input[type=number], input[type=password], input[type=email], select{
     padding: .5rem .8rem;
 
-    border: solid 1px var(--gris);
+    border: solid 1px var(--border-strong);
     border-radius: 10px;
 
     font-size: 18px;
 }
 
 input[type=text]:hover, input[type=number]:hover, input[type=password]:hover, input[type=email]:hover{
-    outline: solid 3px #eaeaef;
+    outline: solid 3px var(--border-subtle);
     outline-offset: -3px;
 }
 
@@ -137,7 +204,7 @@ input[type=text]:focus, input[type=number]:focus, input[type=password]:focus, in
 }
 
 select:focus{
-    outline: solid 3px var(--gris);
+    outline: solid 3px var(--border-strong);
 }
 
 input[type="date"]{
@@ -149,9 +216,10 @@ input[type="date"]{
     padding: 3rem 4rem;
     width: 70%;
 
-    border: solid 1px var(--gris);
+    background-color: var(--bg-surface);
+    border: solid 1px var(--border-subtle);
     border-radius: 10px;
-    box-shadow: 0 0 10px 10px #fafafa;
+    box-shadow: var(--shadow-md);
 }
 
 .search-bar button{
@@ -409,5 +477,65 @@ body * {
 @media (max-width: 1024px){
     .admin-page{
         width: 90%;
+    }
+}
+
+/* Refinamiento global en modo oscuro para elementos genéricos y clases utilitarias */
+[data-theme="dark"] .option-pill {
+    background-color: var(--bg-surface-3);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .option-pill:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+[data-theme="dark"] .green-button {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+}
+[data-theme="dark"] .green-button * { color: #34d399; }
+
+[data-theme="dark"] .blue-button {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+}
+[data-theme="dark"] .blue-button * { color: #93c5fd; }
+
+[data-theme="dark"] .yellow-button {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+}
+[data-theme="dark"] .yellow-button * { color: #fbbf24; }
+
+[data-theme="dark"] .red-button {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+}
+[data-theme="dark"] .red-button * { color: #f87171; }
+
+[data-theme="dark"] .cian-button {
+    background-color: rgba(20, 184, 166, 0.18);
+    color: #5eead4;
+}
+[data-theme="dark"] .cian-button * { color: #5eead4; }
+
+/* Forzar papel claro al imprimir incluso con modo oscuro activo */
+@media print {
+    :root, [data-theme="dark"] {
+        --bg-app: #ffffff !important;
+        --bg-surface: #ffffff !important;
+        --bg-surface-2: #ffffff !important;
+        --text-primary: #000000 !important;
+        --text-secondary: #222222 !important;
+        --heading-color: #252C61 !important;
+        --negro: #000000 !important;
+    }
+
+    html, body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        color-scheme: light !important;
     }
 }

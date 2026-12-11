@@ -24,7 +24,7 @@ input[type="datetime-local"] {
     width: 100%;
     padding: 10px;
 
-    border: solid 1px var(--gris);
+    border: solid 1px var(--border-strong);
     border-radius: 10px;
 
     font-size: 16px;
