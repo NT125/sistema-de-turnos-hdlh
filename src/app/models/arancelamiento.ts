@@ -127,7 +127,7 @@ export function calcularTotalesArancelamiento(items: ItemCobroArancelamiento[]):
     if (medBase > 0 && round2(medBase + diferenciaRedondeo) >= 0) {
       totalMedicacion = round2(medBase + diferenciaRedondeo);
       ajusteRedondeoEn = 'medicacion';
-    } else if (round2(gasBase + diferenciaRedondeo) >= 0) {
+    } else if (gasBase > 0 && round2(gasBase + diferenciaRedondeo) >= 0) {
       totalGastos = round2(gasBase + diferenciaRedondeo);
       ajusteRedondeoEn = 'gastos';
     } else {

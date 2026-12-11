@@ -477,7 +477,9 @@
 
 .form-control {
   width: 100% !important;
-  padding: 0.55rem 0.7rem;
+  margin: 0 !important;
+  height: 38px;
+  padding: 0.45rem 0.7rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 0.9rem;
@@ -486,7 +488,13 @@
 
 .input-con-accion {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.input-con-accion .form-control {
+  flex: 1;
+  min-width: 0;
 }
 
 .btn-buscar {
@@ -499,6 +507,41 @@
   font-size: 0.82rem;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.btn-buscar-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--azul);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-buscar-icon svg {
+  width: 17px !important;
+  height: 17px !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  flex-shrink: 0;
+}
+
+.btn-buscar-icon:hover:not(:disabled) {
+  background: #1d2352;
+}
+
+.btn-buscar-icon:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .porcentaje-indicator {

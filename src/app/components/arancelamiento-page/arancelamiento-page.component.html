@@ -307,11 +307,18 @@
               class="form-control">
             <button
               type="button"
-              class="btn-buscar no-print"
+              class="btn-buscar-icon no-print"
               (click)="buscarPacientePorDni()"
               [disabled]="buscandoPaciente"
+              aria-label="Buscar paciente por DNI"
               title="Buscar paciente por DNI en el sistema">
-              {{ buscandoPaciente ? '...' : 'Buscar' }}
+              <ng-container *ngIf="!buscandoPaciente; else buscandoPacTpl">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+              </ng-container>
+              <ng-template #buscandoPacTpl>...</ng-template>
             </button>
           </div>
         </div>
@@ -397,10 +404,14 @@
               class="form-control">
             <button
               type="button"
-              class="btn-buscar no-print"
+              class="btn-buscar-icon no-print"
               (click)="buscarProfesionalPorMatricula()"
+              aria-label="Buscar profesional por matrícula"
               title="Buscar profesional por matrícula">
-              Buscar
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
             </button>
           </div>
           <small class="matricula-hint no-print" *ngIf="profesionalNoEncontrado && !profesionalNombre">
@@ -585,11 +596,8 @@
             Incluye recargo {{ tipoPaciente }} (+{{ porcentajeRecargo }}%) · Base: ${{ subtotalGeneral | number:'1.2-2' }} · Recargo: +${{ totalRecargo | number:'1.2-2' }}
           </div>
 
-          <div class="redondeo-nota no-print" *ngIf="diferenciaRedondeo !== 0">
-            Redondeo sin centavos ({{ diferenciaRedondeo > 0 ? '+' : '' }}${{ diferenciaRedondeo | number:'1.2-2' }}) asignado a {{ etiquetaAjusteRedondeo }}
-          </div>
-
-          <div class="total-row grand-total-row">
+          <div class="total-row grand-total-row"
+               [title]="diferenciaRedondeo !== 0 ? ('Redondeo sin centavos (' + (diferenciaRedondeo > 0 ? '+' : '') + '$' + (diferenciaRedondeo | number:'1.2-2') + ') ajustado en ' + etiquetaAjusteRedondeo) : ''">
             <span class="grand-total-label">TOTAL GENERAL:</span>
             <span class="grand-total-amount">${{ totalACobrar | number:'1.0-0' }}</span>
           </div>
