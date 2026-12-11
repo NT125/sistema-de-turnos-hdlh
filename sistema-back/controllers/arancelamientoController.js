@@ -10,6 +10,50 @@ const { queryTieneRol } = require('../utils/roles');
 // Extraer usuario del token si está presente (no bloqueante)
 exports.extractUserIfPresent = extractUserIfPresent;
 
+let profesionalesCache = null;
+const cargarProfesionalesStaff = () => {
+    if (profesionalesCache) return profesionalesCache;
+    const staffPath = path.join(__dirname, '../data/profesionales.json');
+    if (!fs.existsSync(staffPath)) {
+        return [];
+    }
+    const rawData = fs.readFileSync(staffPath, 'utf8');
+    profesionalesCache = JSON.parse(rawData);
+    return profesionalesCache;
+};
+
+// Obtener listado completo del staff de profesionales
+exports.obtenerProfesionales = async (req, res) => {
+    try {
+        const profesionales = cargarProfesionalesStaff();
+        res.json(profesionales);
+    } catch (error) {
+        console.error('Error al obtener profesionales:', error);
+        res.status(500).json({ msg: 'Hubo un error al obtener los profesionales' });
+    }
+};
+
+// Buscar un profesional por número de matrícula
+exports.buscarProfesionalPorMatricula = async (req, res) => {
+    try {
+        const matParam = req.params.matricula ? req.params.matricula.toString().trim() : '';
+        if (!matParam) {
+            return res.status(400).json({ msg: 'Debe ingresar una matrícula' });
+        }
+        const profesionales = cargarProfesionalesStaff();
+        const encontrado = profesionales.find(
+            (p) => `${p.matricula}`.trim().toLowerCase() === matParam.toLowerCase()
+        );
+        if (!encontrado) {
+            return res.status(404).json({ msg: 'No se encontró un profesional con esa matrícula' });
+        }
+        res.json(encontrado);
+    } catch (error) {
+        console.error('Error al buscar profesional por matrícula:', error);
+        res.status(500).json({ msg: 'Error al buscar profesional' });
+    }
+};
+
 // Obtener prestaciones del nomenclador (si está vacía la BD, hace auto-seed desde nomenclador.json)
 exports.obtenerNomenclador = async (req, res) => {
     try {
@@ -111,7 +155,9 @@ exports.obtenerComprobantes = async (req, res) => {
                 { dni: regex },
                 { numeroComprobante: regex },
                 { referencia: regex },
-                { tipoPaciente: regex }
+                { tipoPaciente: regex },
+                { profesionalNombre: regex },
+                { profesionalMatricula: regex }
             ];
         }
 

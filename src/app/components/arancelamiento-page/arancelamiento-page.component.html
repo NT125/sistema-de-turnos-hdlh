@@ -349,6 +349,57 @@
             placeholder="Notas o aclaraciones del presupuesto / cobro"
             class="form-control">
         </div>
+
+        <datalist id="listaMatriculasStaff">
+          <option *ngFor="let prof of profesionalesStaff" [value]="prof.matricula">
+            {{ prof.nombre }} · {{ prof.especialidad }}
+          </option>
+        </datalist>
+
+        <div class="form-group col-matricula">
+          <label for="inputMatricula">Matrícula Profesional:</label>
+          <div class="input-con-accion">
+            <input
+              id="inputMatricula"
+              type="text"
+              [(ngModel)]="profesionalMatricula"
+              (ngModelChange)="onMatriculaChange($event)"
+              (keyup.enter)="buscarProfesionalPorMatricula()"
+              list="listaMatriculasStaff"
+              placeholder="Ej: 2915"
+              class="form-control">
+            <button
+              type="button"
+              class="btn-buscar no-print"
+              (click)="buscarProfesionalPorMatricula()"
+              title="Buscar profesional por matrícula">
+              Buscar
+            </button>
+          </div>
+          <small class="matricula-hint no-print" *ngIf="profesionalNoEncontrado && !profesionalNombre">
+            Matrícula no encontrada en el staff (puede completar el nombre manualmente).
+          </small>
+        </div>
+
+        <div class="form-group col-prof">
+          <label for="inputProfesional">Profesional (Honorarios):</label>
+          <input
+            id="inputProfesional"
+            type="text"
+            [(ngModel)]="profesionalNombre"
+            placeholder="Se completa automáticamente al ingresar matrícula"
+            class="form-control">
+        </div>
+
+        <div class="form-group col-esp">
+          <label for="inputEspecialidad">Especialidad:</label>
+          <input
+            id="inputEspecialidad"
+            type="text"
+            [(ngModel)]="profesionalEspecialidad"
+            placeholder="Especialidad del profesional"
+            class="form-control">
+        </div>
       </div>
 
       <!-- Grilla de Prácticas -->
@@ -477,6 +528,11 @@
       <div class="totales-wrapper">
         <div class="totales-observaciones-print print-only">
           <p><b>Condición:</b> {{ tipoPaciente }} (+{{ porcentajeRecargo }}%)</p>
+          <p *ngIf="profesionalNombre || profesionalMatricula">
+            <b>Profesional (Honorarios):</b> {{ profesionalNombre || 'Sin especificar' }}
+            <span *ngIf="profesionalMatricula"> · Mat. {{ profesionalMatricula }}</span>
+            <span *ngIf="profesionalEspecialidad"> ({{ profesionalEspecialidad }})</span>
+          </p>
           <p *ngIf="referencia"><b>Empresa / ART / Ref.:</b> {{ referencia }}</p>
           <p><b>Observaciones:</b> {{ observaciones || 'Sin observaciones' }}</p>
           <p><b>Emitido por:</b> {{ _loginService.userLogged() || 'Departamento de Arancelamiento' }}</p>
@@ -502,9 +558,13 @@
             Incluye recargo {{ tipoPaciente }} (+{{ porcentajeRecargo }}%) · Base: ${{ subtotalGeneral | number:'1.2-2' }} · Recargo: +${{ totalRecargo | number:'1.2-2' }}
           </div>
 
+          <div class="redondeo-nota no-print" *ngIf="diferenciaRedondeo !== 0">
+            Redondeo sin centavos ({{ diferenciaRedondeo > 0 ? '+' : '' }}${{ diferenciaRedondeo | number:'1.2-2' }}) asignado a {{ etiquetaAjusteRedondeo }}
+          </div>
+
           <div class="total-row grand-total-row">
             <span class="grand-total-label">TOTAL GENERAL:</span>
-            <span class="grand-total-amount">${{ totalACobrar | number:'1.2-2' }}</span>
+            <span class="grand-total-amount">${{ totalACobrar | number:'1.0-0' }}</span>
           </div>
         </div>
       </div>
@@ -758,6 +818,7 @@
               <th>Fecha</th>
               <th>Paciente</th>
               <th>DNI</th>
+              <th>Profesional</th>
               <th>Modalidad</th>
               <th style="text-align: right;">Total ($)</th>
               <th style="text-align: center; min-width: 190px;">Acciones</th>
@@ -771,10 +832,15 @@
               <td>{{ comp.paciente }}</td>
               <td>{{ comp.dni }}</td>
               <td>
+                <span *ngIf="comp.profesionalNombre">{{ comp.profesionalNombre }}</span>
+                <small *ngIf="comp.profesionalMatricula" style="display:block; color:#64748b;">Mat. {{ comp.profesionalMatricula }}</small>
+                <span *ngIf="!comp.profesionalNombre && !comp.profesionalMatricula" style="color:#94a3b8;">-</span>
+              </td>
+              <td>
                 <span class="badge-mini">{{ comp.tipoPaciente }} (+{{ comp.porcentajeRecargo }}%)</span>
               </td>
               <td style="text-align: right; font-weight: 800; color: var(--azul);">
-                ${{ comp.totalACobrar | number:'1.2-2' }}
+                ${{ comp.totalACobrar | number:'1.0-2' }}
               </td>
               <td style="text-align: center;">
                 <button type="button" class="btn-mini-add" (click)="cargarComprobanteEnPantalla(comp)">

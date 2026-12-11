@@ -3,7 +3,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { baseUrl } from '../../environments/environment';
-import { ComprobanteArancelamiento, PrestacionItem } from '../models/arancelamiento';
+import { ComprobanteArancelamiento, PrestacionItem, ProfesionalStaff } from '../models/arancelamiento';
+import { PROFESIONALES_STAFF_DATA } from '../data/profesionales.data';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +25,13 @@ export class ArancelamientoService {
 
   getNomenclador(): Observable<PrestacionItem[]> {
     return this.http.get<PrestacionItem[]>(`${this.url}/nomenclador`, this.createHeader());
+  }
+
+  getProfesionales(): Observable<ProfesionalStaff[]> {
+    return this.http.get<ProfesionalStaff[]>(`${this.url}/profesionales`, this.createHeader())
+      .pipe(
+        catchError(() => of(PROFESIONALES_STAFF_DATA))
+      );
   }
 
   getPrestacion(id: string): Observable<PrestacionItem> {

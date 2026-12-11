@@ -40,6 +40,18 @@ const ComprobanteArancelamientoSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    profesionalMatricula: {
+        type: String,
+        default: ''
+    },
+    profesionalNombre: {
+        type: String,
+        default: ''
+    },
+    profesionalEspecialidad: {
+        type: String,
+        default: ''
+    },
     tipoPaciente: {
         type: String,
         required: true
@@ -78,6 +90,18 @@ const ComprobanteArancelamientoSchema = new mongoose.Schema({
     totalACobrar: {
         type: Number,
         required: true
+    },
+    totalSinRedondear: {
+        type: Number,
+        default: 0
+    },
+    diferenciaRedondeo: {
+        type: Number,
+        default: 0
+    },
+    ajusteRedondeoEn: {
+        type: String,
+        default: ''
     },
     usuarioEmisor: {
         type: String,

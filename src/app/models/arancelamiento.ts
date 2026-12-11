@@ -10,6 +10,16 @@ export interface PrestacionItem {
   activo?: boolean;
 }
 
+export interface ProfesionalStaff {
+  nombre: string;
+  especialidad: string;
+  subespecialidad?: string;
+  matricula: string;
+  dedicacion?: string;
+  tipoAtencion?: string;
+  vigenciaEspecialidad?: string;
+}
+
 export interface TipoPacienteArancel {
   id: string;
   nombre: string;
@@ -52,6 +62,86 @@ export interface ItemCobroArancelamiento {
   importeCobrar: number;
 }
 
+export interface TotalesArancelamientoResumen {
+  totalHonorarios: number;
+  totalGastos: number;
+  totalMedicacion: number;
+  subtotalGeneral: number;
+  totalSinRedondear: number;
+  totalACobrar: number;
+  totalRecargo: number;
+  diferenciaRedondeo: number;
+  ajusteRedondeoEn: 'medicacion' | 'gastos' | 'honorarios' | '';
+}
+
+function round2(n: number): number {
+  return Number((Number(n) || 0).toFixed(2));
+}
+
+/**
+ * Calcula los totales del presupuesto redondeando el total final a entero (sin centavos)
+ * y asignando la diferencia de redondeo a Medicación o, en su defecto, a Gastos Generales.
+ */
+export function calcularTotalesArancelamiento(items: ItemCobroArancelamiento[]): TotalesArancelamientoResumen {
+  const validos = (items || []).filter((it) => it && it.descripcion && it.descripcion.trim() !== '');
+
+  let honAcc = 0;
+  let gasAcc = 0;
+  let medAcc = 0;
+  let subAcc = 0;
+  let impAcc = 0;
+
+  for (const it of validos) {
+    const cant = Number(it.cantidad || 1);
+    const factor = 1 + Number(it.porcentajeRecargo || 0) / 100;
+    honAcc += Number(it.honorarios || 0) * cant * factor;
+    gasAcc += Number(it.gastos || 0) * cant * factor;
+    medAcc += Number(it.medicacion || 0) * cant * factor;
+    subAcc += Number(it.subtotal || 0);
+    impAcc += Number(it.importeCobrar || 0);
+  }
+
+  const honBase = round2(honAcc);
+  const gasBase = round2(gasAcc);
+  const medBase = round2(medAcc);
+  const subtotalGeneral = round2(subAcc);
+  const totalSinRedondear = round2(impAcc);
+  const totalACobrar = Math.round(totalSinRedondear);
+  const diferenciaRedondeo = round2(totalACobrar - round2(honBase + gasBase + medBase));
+
+  let totalHonorarios = honBase;
+  let totalGastos = gasBase;
+  let totalMedicacion = medBase;
+  let ajusteRedondeoEn: 'medicacion' | 'gastos' | 'honorarios' | '' = '';
+
+  if (diferenciaRedondeo !== 0) {
+    if (medBase > 0 && round2(medBase + diferenciaRedondeo) >= 0) {
+      totalMedicacion = round2(medBase + diferenciaRedondeo);
+      ajusteRedondeoEn = 'medicacion';
+    } else if (round2(gasBase + diferenciaRedondeo) >= 0) {
+      totalGastos = round2(gasBase + diferenciaRedondeo);
+      ajusteRedondeoEn = 'gastos';
+    } else {
+      totalHonorarios = round2(honBase + diferenciaRedondeo);
+      ajusteRedondeoEn = 'honorarios';
+    }
+  }
+
+  const totalRecargo = round2(totalACobrar - subtotalGeneral);
+
+  return {
+    totalHonorarios,
+    totalGastos,
+    totalMedicacion,
+    subtotalGeneral,
+    totalSinRedondear,
+    totalACobrar,
+    totalRecargo,
+    diferenciaRedondeo,
+    ajusteRedondeoEn
+  };
+}
+
 export interface ComprobanteArancelamiento {
   _id?: string;
   numeroComprobante?: string;
@@ -60,6 +150,9 @@ export interface ComprobanteArancelamiento {
   paciente: string;
   dni: number | string;
   referencia?: string;
+  profesionalMatricula?: string;
+  profesionalNombre?: string;
+  profesionalEspecialidad?: string;
   tipoPaciente: string;
   porcentajeRecargo: number;
   observaciones?: string;
@@ -70,6 +163,9 @@ export interface ComprobanteArancelamiento {
   subtotalGeneral: number;
   totalRecargo: number;
   totalACobrar: number;
+  totalSinRedondear?: number;
+  diferenciaRedondeo?: number;
+  ajusteRedondeoEn?: string;
   usuarioEmisor?: string;
   createdAt?: string | Date;
 }

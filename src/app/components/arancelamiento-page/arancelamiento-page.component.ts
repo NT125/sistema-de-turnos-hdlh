@@ -8,10 +8,14 @@ import { ArancelamientoService } from '../../services/arancelamiento.service';
 import { LoginService } from '../../services/login.service';
 import {
   ARANCEL_TIPOS_DATA,
+  calcularTotalesArancelamiento,
   ComprobanteArancelamiento,
   ItemCobroArancelamiento,
-  PrestacionItem
+  PrestacionItem,
+  ProfesionalStaff,
+  TotalesArancelamientoResumen
 } from '../../models/arancelamiento';
+import { PROFESIONALES_STAFF_DATA } from '../../data/profesionales.data';
 
 @Component({
   selector: 'app-arancelamiento-page',
@@ -27,10 +31,17 @@ export class ArancelamientoPageComponent implements OnInit {
   paciente: string = '';
   dni: string = '';
   referencia: string = '';
+  profesionalMatricula: string = '';
+  profesionalNombre: string = '';
+  profesionalEspecialidad: string = '';
+  profesionalNoEncontrado: boolean = false;
   tipoPaciente: string = 'Paciente Particular';
   porcentajeRecargo: number = 0;
   observaciones: string = '';
   numeroComprobanteActual: string = '';
+
+  // Staff de profesionales
+  profesionalesStaff: ProfesionalStaff[] = PROFESIONALES_STAFF_DATA;
 
   // Opciones de arancelamiento
   tiposPaciente = ARANCEL_TIPOS_DATA;
@@ -116,8 +127,71 @@ export class ArancelamientoPageComponent implements OnInit {
 
     this.actualizarPorcentajeTipoPaciente();
     this.cargarNomenclador();
+    this.cargarProfesionales();
     this.cargarPrestacionesMasSolicitadas();
     this.agregarItem();
+  }
+
+  cargarProfesionales(): void {
+    this._arancelamientoService.getProfesionales().subscribe({
+      next: (data) => {
+        if (data && data.length > 0) {
+          this.profesionalesStaff = data;
+        }
+      },
+      error: () => {
+        this.profesionalesStaff = PROFESIONALES_STAFF_DATA;
+      }
+    });
+  }
+
+  private formatearEspecialidadProf(prof: ProfesionalStaff): string {
+    return prof.subespecialidad
+      ? `${prof.especialidad} (${prof.subespecialidad})`
+      : prof.especialidad;
+  }
+
+  onMatriculaChange(valor: string): void {
+    const mat = (valor || '').toString().trim();
+    if (!mat) {
+      this.profesionalNombre = '';
+      this.profesionalEspecialidad = '';
+      this.profesionalNoEncontrado = false;
+      return;
+    }
+    const encontrado = this.profesionalesStaff.find(
+      (p) => `${p.matricula}`.trim().toLowerCase() === mat.toLowerCase()
+    );
+    if (encontrado) {
+      this.profesionalNombre = encontrado.nombre;
+      this.profesionalEspecialidad = this.formatearEspecialidadProf(encontrado);
+      this.profesionalNoEncontrado = false;
+    } else {
+      this.profesionalNombre = '';
+      this.profesionalEspecialidad = '';
+      this.profesionalNoEncontrado = true;
+    }
+  }
+
+  buscarProfesionalPorMatricula(): void {
+    const mat = (this.profesionalMatricula || '').toString().trim();
+    if (!mat) {
+      this.toastr.warning('Ingrese un número de matrícula');
+      return;
+    }
+    const encontrado = this.profesionalesStaff.find(
+      (p) => `${p.matricula}`.trim().toLowerCase() === mat.toLowerCase()
+    );
+    if (encontrado) {
+      this.profesionalMatricula = `${encontrado.matricula}`;
+      this.profesionalNombre = encontrado.nombre;
+      this.profesionalEspecialidad = this.formatearEspecialidadProf(encontrado);
+      this.profesionalNoEncontrado = false;
+      this.toastr.success(`Profesional: ${encontrado.nombre} (${this.profesionalEspecialidad})`);
+    } else {
+      this.profesionalNoEncontrado = true;
+      this.toastr.info('No se encontró esa matrícula en el staff. Puede ingresar el profesional manualmente.');
+    }
   }
 
   cargarNomenclador(): void {
@@ -320,46 +394,51 @@ export class ArancelamientoPageComponent implements OnInit {
     return this.items.reduce((acc, it) => acc + (it.descripcion ? Number(it.cantidad || 0) : 0), 0);
   }
 
+  get resumenTotales(): TotalesArancelamientoResumen {
+    return calcularTotalesArancelamiento(this.items);
+  }
+
   get totalHonorarios(): number {
-    const total = this.items.reduce((acc, it) => {
-      if (!it.descripcion) return acc;
-      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
-      return acc + Number(it.honorarios || 0) * Number(it.cantidad || 1) * factor;
-    }, 0);
-    return Number(total.toFixed(2));
+    return this.resumenTotales.totalHonorarios;
   }
 
   get totalGastos(): number {
-    const total = this.items.reduce((acc, it) => {
-      if (!it.descripcion) return acc;
-      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
-      return acc + Number(it.gastos || 0) * Number(it.cantidad || 1) * factor;
-    }, 0);
-    return Number(total.toFixed(2));
+    return this.resumenTotales.totalGastos;
   }
 
   get totalMedicacion(): number {
-    const total = this.items.reduce((acc, it) => {
-      if (!it.descripcion) return acc;
-      const factor = 1 + (Number(it.porcentajeRecargo || 0) / 100);
-      return acc + Number(it.medicacion || 0) * Number(it.cantidad || 1) * factor;
-    }, 0);
-    return Number(total.toFixed(2));
+    return this.resumenTotales.totalMedicacion;
   }
 
   get subtotalGeneral(): number {
-    const total = this.items.reduce((acc, it) => acc + (Number(it.subtotal) || 0), 0);
-    return Number(total.toFixed(2));
+    return this.resumenTotales.subtotalGeneral;
   }
 
   get totalRecargo(): number {
-    const rec = this.totalACobrar - this.subtotalGeneral;
-    return Number(rec.toFixed(2));
+    return this.resumenTotales.totalRecargo;
+  }
+
+  get totalSinRedondear(): number {
+    return this.resumenTotales.totalSinRedondear;
   }
 
   get totalACobrar(): number {
-    const total = this.items.reduce((acc, it) => acc + (Number(it.importeCobrar) || 0), 0);
-    return Number(total.toFixed(2));
+    return this.resumenTotales.totalACobrar;
+  }
+
+  get diferenciaRedondeo(): number {
+    return this.resumenTotales.diferenciaRedondeo;
+  }
+
+  get ajusteRedondeoEn(): string {
+    return this.resumenTotales.ajusteRedondeoEn;
+  }
+
+  get etiquetaAjusteRedondeo(): string {
+    if (this.ajusteRedondeoEn === 'medicacion') return 'Medicación';
+    if (this.ajusteRedondeoEn === 'gastos') return 'Gastos Generales';
+    if (this.ajusteRedondeoEn === 'honorarios') return 'Honorarios';
+    return '';
   }
 
   buscarPacientePorDni(): void {
@@ -425,6 +504,9 @@ export class ArancelamientoPageComponent implements OnInit {
       paciente: this.paciente.trim(),
       dni: `${this.dni}`.trim(),
       referencia: this.referencia ? this.referencia.trim() : '',
+      profesionalMatricula: this.profesionalMatricula ? `${this.profesionalMatricula}`.trim() : '',
+      profesionalNombre: this.profesionalNombre ? this.profesionalNombre.trim() : '',
+      profesionalEspecialidad: this.profesionalEspecialidad ? this.profesionalEspecialidad.trim() : '',
       tipoPaciente: this.tipoPaciente,
       porcentajeRecargo: this.porcentajeRecargo,
       observaciones: this.observaciones ? this.observaciones.trim() : '',
@@ -435,6 +517,9 @@ export class ArancelamientoPageComponent implements OnInit {
       subtotalGeneral: this.subtotalGeneral,
       totalRecargo: this.totalRecargo,
       totalACobrar: this.totalACobrar,
+      totalSinRedondear: this.totalSinRedondear,
+      diferenciaRedondeo: this.diferenciaRedondeo,
+      ajusteRedondeoEn: this.ajusteRedondeoEn,
       usuarioEmisor: this._loginService.userLogged() || 'Arancelamiento'
     };
 
@@ -478,6 +563,10 @@ export class ArancelamientoPageComponent implements OnInit {
     this.paciente = '';
     this.dni = '';
     this.referencia = '';
+    this.profesionalMatricula = '';
+    this.profesionalNombre = '';
+    this.profesionalEspecialidad = '';
+    this.profesionalNoEncontrado = false;
     this.tipoPaciente = 'Paciente Particular';
     this.observaciones = '';
     this.numeroComprobanteActual = '';
@@ -515,6 +604,10 @@ export class ArancelamientoPageComponent implements OnInit {
     this.paciente = c.paciente;
     this.dni = `${c.dni}`;
     this.referencia = c.referencia || '';
+    this.profesionalMatricula = c.profesionalMatricula || '';
+    this.profesionalNombre = c.profesionalNombre || '';
+    this.profesionalEspecialidad = c.profesionalEspecialidad || '';
+    this.profesionalNoEncontrado = false;
     this.tipoPaciente = c.tipoPaciente;
     this.porcentajeRecargo = c.porcentajeRecargo;
     this.observaciones = c.observaciones || '';

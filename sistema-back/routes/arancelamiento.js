@@ -17,5 +17,7 @@ router.delete('/comprobantes/:id', arancelamientoController.eliminarComprobante)
 
 router.get('/informes/mas-solicitadas', arancelamientoController.obtenerPrestacionesMasSolicitadas);
 router.get('/paciente/:dni', arancelamientoController.buscarPacientePorDni);
+router.get('/profesionales', arancelamientoController.obtenerProfesionales);
+router.get('/profesionales/:matricula', arancelamientoController.buscarProfesionalPorMatricula);
 
 module.exports = router;
